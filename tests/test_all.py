@@ -3,6 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from persian_rag.tokenize import raw_tokenize, RisheTokenizer
 from persian_rag.retrievers import BM25, Tfidf, rrf
+from persian_rag.faithfulness import evaluate_answers, score_answer
 from persian_rag.metrics import (
     bootstrap_ci, evaluate, mrr, ndcg_at_k, paired_bootstrap,
     per_query_scores, recall_at_k,
@@ -82,6 +83,58 @@ class TestEvaluateRunCli(unittest.TestCase):
                 module.load_qrels(qrels), {"q1": {"a": 2, "b": 1}})
             self.assertEqual(module.load_run(trec), {"q1": ["a", "b"]})
             self.assertEqual(module.load_run(json_run), {"q1": ["a", "b"]})
+
+class TestFaithfulness(unittest.TestCase):
+    docs = {"d1": "تهران پایتخت ایران است و در شمال کشور قرار دارد."}
+
+    def test_supported_and_unsupported_claims(self):
+        supported = score_answer("تهران پایتخت ایران است [d1].", self.docs)
+        unsupported = score_answer("اصفهان در جنوب روسیه قرار دارد [d1].", self.docs)
+        self.assertEqual(supported["faithfulness"], 1.0)
+        self.assertEqual(unsupported["faithfulness"], 0.0)
+        self.assertGreater(supported["mean_support"], unsupported["mean_support"])
+
+    def test_invalid_citation_is_reported(self):
+        result = score_answer("تهران پایتخت ایران است [missing].", self.docs)
+        self.assertEqual(result["invalid_citations"], ["missing"])
+        self.assertEqual(result["citation_coverage"], 1.0)
+
+    def test_no_evidence_is_unsupported(self):
+        result = score_answer("تهران پایتخت ایران است.", {})
+        self.assertEqual(result["faithfulness"], 0.0)
+        self.assertEqual(result["citation_coverage"], 0.0)
+
+    def test_aggregate_answers(self):
+        result = evaluate_answers(
+            {"q1": "تهران پایتخت ایران است [d1]."},
+            {"q1": self.docs},
+        )
+        self.assertEqual(result["answers"], 1)
+        self.assertEqual(result["faithfulness"], 1.0)
+
+    def test_load_answers_jsonl_and_json(self):
+        root = Path(__file__).resolve().parent.parent
+        spec = importlib.util.spec_from_file_location(
+            "evaluate_answers", root / "scripts" / "evaluate_answers.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            jsonl = tmp / "answers.jsonl"
+            jsonl.write_text(
+                '{"query_id":"q1","answer":"تهران پایتخت ایران است [d1].",'
+                '"retrieved_docids":["d1"]}\n'
+                '{"query_id":"q2","answer":"پاسخ"}\n',
+                encoding="utf-8-sig",
+            )
+            answers, retrieved = module.load_answers(jsonl)
+            self.assertEqual(answers["q1"], "تهران پایتخت ایران است [d1].")
+            self.assertEqual(retrieved["q1"], ["d1"])
+            json_file = tmp / "answers.json"
+            json_file.write_text('{"q3": {"answer": "متن", "retrieved_docids": ["d2"]}}', encoding="utf-8")
+            answers, retrieved = module.load_answers(json_file)
+            self.assertEqual(answers, {"q3": "متن"})
+            self.assertEqual(retrieved, {"q3": ["d2"]})
 
 if __name__ == "__main__":
     unittest.main()

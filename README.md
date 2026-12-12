@@ -45,8 +45,9 @@ Not real / not claimed:
 - **Latency is indicative, not a serving benchmark**: shared/
   throttled CPU (BM25 stage measured 53.8 ms/query in the v2 run
   vs 13.8 in v1).
-- **No LLM generation yet.** Retrieval only; answer composition is a
-  future extension point, not faked.
+- **No LLM generation in this repo.** Retrieval and answer *evaluation*
+  are implemented; generation itself is your system's job. The bundled
+  faithfulness checker is lexical token support, not entailment.
 
 ## Architecture
 
@@ -60,7 +61,9 @@ query ─► tokenizer ─► retriever ─► ranked docs
 - `persian_rag/tokenize.py` — raw baseline vs Rishe (with labelled fallback)
 - `persian_rag/retrievers.py` — BM25 (k1=1.5, b=0.75), TF-IDF, RRF (k=60)
 - `persian_rag/metrics.py` — graded nDCG@10, Recall@100, MRR + bootstrap CIs
+- `persian_rag/faithfulness.py` — deterministic claim/citation grounding checks
 - `scripts/evaluate_run.py` — score external TREC/JSON runs against qrels
+- `scripts/evaluate_answers.py` — score generated answers against a corpus
 - `scripts/download_miracl_fa_subset.py` — reproducible subset build
 - `scripts/run_benchmark.py` — v1 lexical variants, writes results/
 - `persian_rag/dense.py` + `scripts/run_benchmark_v2.py` — v2 dense/hybrid/rerank, merges into results/
@@ -76,7 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 15 tests
+.venv/bin/python -m unittest discover -s tests          # 20 tests
 ```
 
 ## Evaluate your own Persian RAG run
@@ -107,6 +110,33 @@ The bundled MIRACL-fa subset is useful for comparisons on that subset,
 but it is pooled and not leaderboard-comparable. For your own system,
 prefer qrels covering your actual query distribution and judged pool.
 
+## Evaluate generated answers for faithfulness
+
+Export one or more generated answers as JSONL:
+
+```json
+{"query_id": "q1", "answer": "تهران پایتخت ایران است [d1].", "retrieved_docids": ["d1"]}
+```
+
+Then score them against your corpus:
+
+```bash
+python scripts/evaluate_answers.py answers.jsonl --corpus corpus.jsonl
+python scripts/evaluate_answers.py mine.jsonl baseline.jsonl --corpus corpus.jsonl --json > report.json
+```
+
+The checker splits answers into sentences/claims, extracts `[docid]`
+citations, and measures what fraction of each claim's content tokens
+appear in the cited documents (or the retrieved set when uncited).
+It reports faithfulness (claims at ≥60% token support), mean token
+support, citation coverage, and invalid citations, with bootstrap CIs
+and paired comparisons between answer files.
+
+This is a deterministic lexical check, **not** LLM entailment and not a
+proof that a sentence is true: numbers, negation, and entity swaps can
+pass it. Treat it as a fast grounding smoke test; add a calibrated
+judge or human labels where a wrong supported-looking claim is costly.
+
 ## Findings so far
 
 1. **Lemmatization is the big win** (+0.036 nDCG@10 over Rishe
@@ -125,5 +155,5 @@ prefer qrels covering your actual query distribution and judged pool.
 
 - Tune weighted RRF / score fusion; rerank dense-only top-50; larger e5
 - Full-corpus run (2.2M docs) with an inverted-index engine (e.g. Pyserini/BM25S)
-- LLM compose node with citation-faithfulness eval
+- Calibrate the lexical faithfulness check against human/LLM judgments; LLM compose node
 - HF Space demo; error analysis per query type
