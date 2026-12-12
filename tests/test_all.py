@@ -104,6 +104,15 @@ class TestFaithfulness(unittest.TestCase):
         self.assertEqual(result["faithfulness"], 0.0)
         self.assertEqual(result["citation_coverage"], 0.0)
 
+    def test_paragraph_citation_propagates_to_sentences(self):
+        # generators often cite once at paragraph end; every sentence in
+        # the paragraph must inherit that citation for coverage/support.
+        answer = "تهران پایتخت ایران است. این شهر در شمال کشور قرار دارد [d1]."
+        result = score_answer(answer, self.docs)
+        self.assertEqual(result["citation_coverage"], 1.0)
+        self.assertTrue(all(c["citations"] == ["d1"] for c in result["claims"]))
+        self.assertGreaterEqual(result["claims"][0]["support"], 0.6)
+
     def test_aggregate_answers(self):
         result = evaluate_answers(
             {"q1": "تهران پایتخت ایران است [d1]."},

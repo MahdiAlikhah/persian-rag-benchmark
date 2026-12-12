@@ -77,36 +77,41 @@ def score_answer(
     supported_count = 0
     total_support = 0.0
 
-    for sentence in split_sentences(answer):
-        claim_tokens = _content_tokens(sentence, tok)
-        if not claim_tokens:
-            continue
-        citations = extract_citations(sentence)
-        cited_docids.update(citations)
-        if docs:
-            invalid = [docid for docid in citations if docid not in docs]
-            invalid_citations.update(invalid)
-        else:
-            invalid = []
+    for paragraph in re.split(r"\n\s*\n", answer):
+        paragraph_citations = extract_citations(paragraph)
+        for sentence in split_sentences(paragraph):
+            claim_tokens = _content_tokens(sentence, tok)
+            if not claim_tokens:
+                continue
+            # ponytail: generators cite at paragraph end; propagate those
+            # citations to every sentence in the paragraph. A sentence with
+            # its own citations still uses only its own.
+            citations = extract_citations(sentence) or paragraph_citations
+            cited_docids.update(citations)
+            if docs:
+                invalid = [docid for docid in citations if docid not in docs]
+                invalid_citations.update(invalid)
+            else:
+                invalid = []
 
-        valid_citations = [docid for docid in citations if docid in doc_tokens]
-        evidence = (
-            set().union(*(doc_tokens[docid] for docid in valid_citations))
-            if valid_citations else all_evidence
-        )
-        support = _support_score(claim_tokens, evidence)
-        supported = support >= support_threshold
-        supported_count += supported
-        total_support += support
-        claims.append({
-            "sentence": sentence,
-            "citations": citations,
-            "invalid_citations": invalid,
-            "support": support,
-            "supported": supported,
-            "content_tokens": len(claim_tokens),
-            "matched_tokens": len(claim_tokens & evidence),
-        })
+            valid_citations = [docid for docid in citations if docid in doc_tokens]
+            evidence = (
+                set().union(*(doc_tokens[docid] for docid in valid_citations))
+                if valid_citations else all_evidence
+            )
+            support = _support_score(claim_tokens, evidence)
+            supported = support >= support_threshold
+            supported_count += supported
+            total_support += support
+            claims.append({
+                "sentence": sentence,
+                "citations": citations,
+                "invalid_citations": invalid,
+                "support": support,
+                "supported": supported,
+                "content_tokens": len(claim_tokens),
+                "matched_tokens": len(claim_tokens & evidence),
+            })
 
     claim_count = len(claims)
     return {
