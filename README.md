@@ -19,10 +19,14 @@ Machine-readable: [results/results.json](results/results.json)
 (published record — reruns write separate `results/v1-results.json` /
 `results/v2-results.json` with per-query runs saved)
 
-Significance (paired bootstrap on v1 saved runs, n=632): Rishe+lemma vs
+Significance (paired bootstrap on saved runs, n=632): Rishe+lemma vs
 raw ΔnDCG@10 +0.056 [0.041, 0.072], lemma vs Rishe-only +0.036
 [0.022, 0.050] — both established. Lexical RRF hybrid vs BM25-Rishe
-Δ −0.006 [−0.013, +0.001] — no gain.
+Δ −0.006 [−0.013, +0.001] — no gain. v2 rerun (v2-results.json):
+rerank-hybrid vs dense-only Δ +0.007 [−0.013, +0.028] — **not
+significant** (the +0.009 headline was noise); rerank vs unranked
+hybrid +0.042 [0.019, 0.065] and hybrid dilution −0.035 [−0.055, −0.016]
+are both established.
 
 ## What is real, what is not
 
@@ -170,10 +174,12 @@ sample). Use the score as a grounding smoke test, not a verdict.
 4. Dense e5-small dominates lexical (+0.138 nDCG@10 over BM25-lemma).
    Adding BM25-lemma via unweighted RRF *dilutes* it (−0.032 nDCG,
    +0.004 Recall@100) — equal-weight fusion is not free.
-5. Cross-encoder rerank of hybrid top-50 is best overall (0.7397)
-   but the margin over dense alone (+0.009) costs ~3s/query on this
-   CPU. Dense-only is the sensible default; rerank where latency
-   budget allows, and try weighted fusion / reranking dense top-50.
+5. Cross-encoder rerank of hybrid top-50 scores highest numerically
+   (0.7397) but its margin over dense alone is **not significant**
+   (+0.007, CI crosses zero; rerun in v2-results.json) and costs
+   ~3s/query on this CPU. Dense-only is the sensible default; rerank
+   where latency budget allows, and try weighted fusion / reranking
+   dense top-50.
 
 ## Roadmap (v3)
 
