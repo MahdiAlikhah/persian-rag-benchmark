@@ -59,7 +59,8 @@ query ─► tokenizer ─► retriever ─► ranked docs
 
 - `persian_rag/tokenize.py` — raw baseline vs Rishe (with labelled fallback)
 - `persian_rag/retrievers.py` — BM25 (k1=1.5, b=0.75), TF-IDF, RRF (k=60)
-- `persian_rag/metrics.py` — graded nDCG@10, Recall@100, MRR
+- `persian_rag/metrics.py` — graded nDCG@10, Recall@100, MRR + bootstrap CIs
+- `scripts/evaluate_run.py` — score external TREC/JSON runs against qrels
 - `scripts/download_miracl_fa_subset.py` — reproducible subset build
 - `scripts/run_benchmark.py` — v1 lexical variants, writes results/
 - `persian_rag/dense.py` + `scripts/run_benchmark_v2.py` — v2 dense/hybrid/rerank, merges into results/
@@ -75,8 +76,36 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 10 tests
+.venv/bin/python -m unittest discover -s tests          # 15 tests
 ```
+
+## Evaluate your own Persian RAG run
+
+You do not need to use this project's retrievers. Export your system's
+per-query ranking and score it against a qrels file:
+
+```bash
+python scripts/evaluate_run.py YOUR_QRELS.tsv YOUR_RUN.trec BASELINE_RUN.trec
+# or JSON rankings: {"query-id": ["doc-id", ...], ...}
+python scripts/evaluate_run.py YOUR_QRELS.tsv YOUR_RUN.json --json > report.json
+```
+
+Formats:
+
+- **Qrels** — whitespace-separated, at least four columns:
+  `query_id ignore doc_id grade` (grade `> 0` means relevant).
+- **TREC run** — `query_id Q0 doc_id rank score run_name`.
+- **JSON run** — `{"query-id": ["doc-id", ...]}` in ranked order.
+
+The evaluator reports nDCG@10, Recall@100, and MRR with 95% bootstrap
+confidence intervals. With two or more runs it also adds a paired nDCG@10
+comparison: mean delta, bootstrap CI, and a sign-flip permutation
+p-value. Treat a delta whose CI crosses zero as not established — small
+gains on hundreds of queries are often noise.
+
+The bundled MIRACL-fa subset is useful for comparisons on that subset,
+but it is pooled and not leaderboard-comparable. For your own system,
+prefer qrels covering your actual query distribution and judged pool.
 
 ## Findings so far
 
@@ -94,7 +123,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ## Roadmap (v3)
 
-- Weighted RRF / score fusion; rerank dense-only top-50; larger e5
+- Tune weighted RRF / score fusion; rerank dense-only top-50; larger e5
 - Full-corpus run (2.2M docs) with an inverted-index engine (e.g. Pyserini/BM25S)
 - LLM compose node with citation-faithfulness eval
 - HF Space demo; error analysis per query type

@@ -59,9 +59,17 @@ class Tfidf:
                 scores[i] += qw * self.vecs[i].get(term, 0.0)
         return sorted(scores.items(), key=lambda x: -x[1])[:top_k]
 
-def rrf(rankings: list[list[tuple[int, float]]], top_k: int = 100, k: int = 60) -> list[tuple[int, float]]:
+def rrf(
+    rankings: list[list[tuple[int, float]]],
+    top_k: int = 100,
+    k: int = 60,
+    weights: list[float] | None = None,
+) -> list[tuple[int, float]]:
+    if weights is not None and len(weights) != len(rankings):
+        raise ValueError("weights must have one value per ranking")
     scores: dict[int, float] = defaultdict(float)
-    for ranking in rankings:
+    for ranking_index, ranking in enumerate(rankings):
+        weight = 1.0 if weights is None else float(weights[ranking_index])
         for rank, (doc, _) in enumerate(ranking, start=1):
-            scores[doc] += 1.0 / (k + rank)
+            scores[doc] += weight / (k + rank)
     return sorted(scores.items(), key=lambda x: -x[1])[:top_k]
