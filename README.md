@@ -86,7 +86,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 21 tests
+.venv/bin/python -m unittest discover -s tests          # 22 tests
 ```
 
 ## Evaluate your own Persian RAG run
@@ -151,6 +151,15 @@ This is a deterministic lexical check, **not** LLM entailment and not a
 proof that a sentence is true: numbers, negation, and entity swaps can
 pass it. Treat it as a fast grounding smoke test; add a calibrated
 judge or human labels where a wrong supported-looking claim is costly.
+
+Calibration (30-claim sample from a 30-question live pilot over the
+chatbot FAQ corpus, judged against cited evidence): agreement 0.71,
+precision 0.75, recall 0.90 on the 14 non-artifact claims. Errors
+cluster as expected — false positives where the model paraphrases
+across documents (high token overlap, no entailment), false negatives
+on verbatim claims with heavy rewording. Bare `[docid]` lines are not
+counted as claims (fixed after calibration exposed them as ~half the
+sample). Use the score as a grounding smoke test, not a verdict.
 
 ## Findings so far
 

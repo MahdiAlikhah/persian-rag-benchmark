@@ -113,6 +113,13 @@ class TestFaithfulness(unittest.TestCase):
         self.assertTrue(all(c["citations"] == ["d1"] for c in result["claims"]))
         self.assertGreaterEqual(result["claims"][0]["support"], 0.6)
 
+    def test_bare_citation_line_is_not_a_claim(self):
+        # generators often put citations on their own line; that is not a
+        # claim and must not enter the faithfulness denominator.
+        result = score_answer("تهران پایتخت ایران است.\n\n[d1]", self.docs)
+        self.assertEqual(result["claim_count"], 1)
+        self.assertEqual(result["claims"][0]["citations"], ["d1"])
+
     def test_aggregate_answers(self):
         result = evaluate_answers(
             {"q1": "تهران پایتخت ایران است [d1]."},

@@ -79,8 +79,31 @@ def score_answer(
 
     for paragraph in re.split(r"\n\s*\n", answer):
         paragraph_citations = extract_citations(paragraph)
+        # ponytail: a citations-only paragraph attaches to the previous claim
+        # (generators emit "[docid]" on its own line after the sentence).
+        if claims and not _content_tokens(_CITATION.sub(" ", paragraph), tok):
+            prev = claims[-1]
+            prev_tokens = _content_tokens(_CITATION.sub(" ", prev["sentence"]), tok)
+            valid = [d for d in paragraph_citations if d in doc_tokens]
+            evidence = (
+                set().union(*(doc_tokens[d] for d in valid)) if valid else all_evidence
+            )
+            new_support = _support_score(prev_tokens, evidence)
+            supported_count += (new_support >= support_threshold) - prev["supported"]
+            total_support += new_support - prev["support"]
+            prev["citations"] = paragraph_citations
+            prev["support"] = new_support
+            prev["supported"] = new_support >= support_threshold
+            prev["matched_tokens"] = len(prev_tokens & evidence)
+            if docs:
+                prev["invalid_citations"] = [d for d in paragraph_citations if d not in docs]
+                invalid_citations.update(prev["invalid_citations"])
+            cited_docids.update(paragraph_citations)
+            continue
         for sentence in split_sentences(paragraph):
-            claim_tokens = _content_tokens(sentence, tok)
+            # strip citations before tokenizing: a bare "[docid]" line is
+            # not a claim, and docid tokens must not inflate support.
+            claim_tokens = _content_tokens(_CITATION.sub(" ", sentence), tok)
             if not claim_tokens:
                 continue
             # ponytail: generators cite at paragraph end; propagate those
