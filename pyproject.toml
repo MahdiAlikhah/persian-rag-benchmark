@@ -12,6 +12,10 @@ keywords = ["persian", "farsi", "rag", "retrieval", "evaluation", "benchmark", "
 requires-python = ">=3.11"
 dependencies = ["rishe>=1.1.5"]
 
+[project.urls]
+Homepage = "https://github.com/MahdiAlikhah/persian-rag-benchmark"
+Repository = "https://github.com/MahdiAlikhah/persian-rag-benchmark"
+
 [project.optional-dependencies]
 dense = ["numpy", "onnxruntime", "transformers", "huggingface-hub"]
 
