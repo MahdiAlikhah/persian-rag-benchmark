@@ -16,6 +16,13 @@ All on 632 MIRACL-fa dev queries over an 11,405-doc pooled subset.
 
 Full table: [results/RESULTS.md](results/RESULTS.md) ·
 Machine-readable: [results/results.json](results/results.json)
+(published record — reruns write separate `results/v1-results.json` /
+`results/v2-results.json` with per-query runs saved)
+
+Significance (paired bootstrap on v1 saved runs, n=632): Rishe+lemma vs
+raw ΔnDCG@10 +0.056 [0.041, 0.072], lemma vs Rishe-only +0.036
+[0.022, 0.050] — both established. Lexical RRF hybrid vs BM25-Rishe
+Δ −0.006 [−0.013, +0.001] — no gain.
 
 ## What is real, what is not
 
@@ -79,7 +86,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 20 tests
+.venv/bin/python -m unittest discover -s tests          # 21 tests
 ```
 
 ## Evaluate your own Persian RAG run
