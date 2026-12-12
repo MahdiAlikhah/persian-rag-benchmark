@@ -114,6 +114,7 @@ def main():
         "inference": "ONNX Runtime CPU, qint8 AVX512-VNNI exports",
         "bm25_rishe_lemma_recomputed": bm_m,
         "results": results,
+        "runs": runs,
         "notes": ("Same pooled subset/queries/qrels as v1. e5 query:/passage: "
                   "prefixes, title+text, model truncation at 256 tokens. "
                   "Rerank reorders hybrid top-50 only; Recall@100 unchanged "

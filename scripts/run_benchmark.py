@@ -34,7 +34,7 @@ def run_variant(name, docs, queries, qrels, doc_tokens, query_tokens, search_fn)
     m["ms_per_query"] = round(elapsed / max(len(queries), 1) * 1000, 2)
     print(f"{name:22s} nDCG@10={m['nDCG@10']:.4f} Recall@100={m['Recall@100']:.4f} "
           f"MRR={m['MRR']:.4f} {m['ms_per_query']} ms/q")
-    return m
+    return m, run
 
 def main():
     docs, queries, qrels = load()
@@ -49,29 +49,29 @@ def main():
     }
     assert tokenizers["rishe"].available, "rishe required"
 
-    results, indexes = {}, {}
+    results, runs, indexes = {}, {}, {}
     for tname, tok in tokenizers.items():
         dt = [tok(t) for t in texts]
         qt = {q: tok(t) for q, t in queries.items()}
         bm = BM25(dt)
         indexes[tname] = (bm, dt, qt)
-        results[f"bm25_{tname}"] = run_variant(
+        results[f"bm25_{tname}"], runs[f"bm25_{tname}"] = run_variant(
             f"bm25_{tname}", docs, queries, qrels, dt, qt,
             lambda q, bm=bm: bm.search(q, top_k=100))
 
     bm, dt, qt = indexes["rishe"]
     tf = Tfidf(dt)
-    results["tfidf_rishe"] = run_variant(
+    results["tfidf_rishe"], runs["tfidf_rishe"] = run_variant(
         "tfidf_rishe", docs, queries, qrels, dt, qt,
         lambda q: tf.search(q, top_k=100))
-    results["hybrid_rrf"] = run_variant(
+    results["hybrid_rrf"], runs["hybrid_rrf"] = run_variant(
         "hybrid_rrf", docs, queries, qrels, dt, qt,
         lambda q: rrf([bm.search(q, 100), tf.search(q, 100)], top_k=100))
 
     out = {"manifest": manifest, "queries_evaluated": len(queries),
            "rishe_available": tokenizers["rishe"].available,
            "rishe_version": tokenizers["rishe"].version,
-           "results": results}
+           "results": results, "runs": runs}
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results/results.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
