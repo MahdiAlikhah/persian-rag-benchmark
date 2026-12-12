@@ -122,13 +122,14 @@ def main():
                   "after warmup; indexing excluded."),
     }
 
-    out_path = ROOT / "results/results.json"
-    out = json.loads(out_path.read_text(encoding="utf-8"))
-    out["v2"] = v2
-    out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False),
-                        encoding="utf-8")
+    # ponytail: standalone v2 file; published results.json is never merged
+    # into or overwritten by a rerun. Manifest/rishe version come from data/.
+    manifest = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))
+    out = {"manifest": manifest, "rishe_version": tok.version, "v2": v2}
+    (ROOT / "results/v2-results.json").write_text(
+        json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print("wrote results/results.json (v2 merged; RESULTS.md is hand-maintained)")
+    print("wrote results/v2-results.json (published results.json untouched)")
 
 
 if __name__ == "__main__":

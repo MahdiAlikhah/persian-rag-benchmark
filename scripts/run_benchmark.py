@@ -73,9 +73,11 @@ def main():
            "rishe_version": tokenizers["rishe"].version,
            "results": results, "runs": runs}
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results/results.json").write_text(
+    # ponytail: separate file per version; published results.json is the
+    # historical record and is never overwritten by a rerun.
+    (ROOT / "results/v1-results.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("wrote results/results.json (RESULTS.md is hand-maintained)")
+    print("wrote results/v1-results.json (results.json published record untouched)")
 
 if __name__ == "__main__":
     main()
