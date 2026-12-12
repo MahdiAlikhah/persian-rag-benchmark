@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """v2: dense e5-small + BM25-lemma/dense RRF hybrid + cross-encoder
 rerank of hybrid top-50, on the SAME pooled MIRACL-fa subset as v1.
-Merges into results/results.json (v1 preserved) and rewrites RESULTS.md
-with v1+v2 tables. Latency = sequential per-query wall time on CPU
+Merges into results/results.json (v1 preserved). RESULTS.md is
+hand-maintained. Latency = sequential per-query wall time on CPU
 (single-query encode), after warmup; doc indexing reported separately.
 """
 import json, os, sys, time
@@ -14,7 +14,12 @@ from persian_rag.tokenize import RisheTokenizer
 from persian_rag.retrievers import BM25, rrf
 from persian_rag.metrics import evaluate
 from persian_rag.dense import DenseRetriever, CrossEncoderReranker, DENSE_MODEL, RERANK_MODEL
-from run_benchmark import load  # scripts/ is on sys.path when run directly
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    "run_benchmark", ROOT / "scripts" / "run_benchmark.py")
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+load = _mod.load
 
 
 def main():
@@ -122,48 +127,7 @@ def main():
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False),
                         encoding="utf-8")
 
-    manifest = out["manifest"]
-    lines = ["# Results — pooled MIRACL-fa dev subset (actual runs)", "",
-             f"Docs: {len(docs)} ({manifest['judged_docs_kept']} judged + "
-             f"{manifest['distractors']} sampled distractors) · "
-             f"Queries: {len(queries)} · Rishe {out['rishe_version']}", "",
-             "## v1 — lexical", "",
-             "| System | nDCG@10 | Recall@100 | MRR | ms/query |",
-             "|---|---|---|---|---|"]
-    for name, m in out["results"].items():
-        lines.append(f"| {name} | {m['nDCG@10']:.4f} | {m['Recall@100']:.4f} | "
-                     f"{m['MRR']:.4f} | {m['ms_per_query']} |")
-    lines += ["", "## v2 — dense + hybrid + rerank", "",
-              f"Dense: `{DENSE_MODEL}` ({v2['embedding_dim']}d, exact cosine, "
-              f"doc indexing {v2['doc_index_s']}s first run, cached thereafter). "
-              f"Reranker: `{RERANK_MODEL}` on hybrid top-50. "
-              f"CPU: {v2['cpu_count']} cores, ONNX Runtime qint8 "
-              f"AVX512-VNNI. Latency is sequential "
-              "single-query wall time after warmup; indexing excluded.", "",
-              "| System | nDCG@10 | Recall@100 | MRR | ms/query |",
-              "|---|---|---|---|---|"]
-    for name, m in results.items():
-        lines.append(f"| {name} | {m['nDCG@10']:.4f} | {m['Recall@100']:.4f} | "
-                     f"{m['MRR']:.4f} | {m['ms_per_query']} |")
-    lines += ["", f"Stage latency ms/query: BM25-lemma {ms['bm25']}, "
-              f"dense encode+search {ms['dense']}, RRF {ms['rrf']}, "
-              f"rerank-50 {ms['rerank']}.", "",
-              "> Pooled subset, NOT full-corpus MIRACL. Numbers are inflated "
-              "relative to the full corpus and not leaderboard-comparable; "
-              "only between-system comparison on this subset is valid. "
-              "TF-IDF (v1) is sparse lexical, not dense. Reranking reorders "
-              "the hybrid top-50, so its Recall@100 equals the hybrid's by "
-              "construction. Doc text truncated at the embedding model's "
-              "256-token limit; reranker pairs likewise truncated at 256 "
-              "tokens. Quantized (qint8) inference may differ slightly "
-              "from fp32. Latency measured on a shared/throttled CPU, "
-              "indicative only.", "",
-              "## Citation agent demo (extractive, no LLM)", "",
-              f"Q ({out['agent_demo']['qid']}): {out['agent_demo']['question']}",
-              "", out["agent_demo"]["answer"]]
-    (ROOT / "results/RESULTS.md").write_text("\n".join(lines) + "\n",
-                                             encoding="utf-8")
-    print("wrote results/results.json (v2 merged) and results/RESULTS.md")
+    print("wrote results/results.json (v2 merged; RESULTS.md is hand-maintained)")
 
 
 if __name__ == "__main__":

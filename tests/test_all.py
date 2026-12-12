@@ -4,7 +4,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from persian_rag.tokenize import raw_tokenize, RisheTokenizer
 from persian_rag.retrievers import BM25, Tfidf, rrf
 from persian_rag.metrics import ndcg_at_k, recall_at_k, mrr, evaluate
-from persian_rag.agent import CitationAgent
 
 DOCS = [["تهران", "پایتخت", "ایران"], ["اصفهان", "شهر", "تاریخی"], ["تهران", "شهر", "بزرگ"]]
 
@@ -39,15 +38,6 @@ class TestTokenizeAndAgent(unittest.TestCase):
         tok = RisheTokenizer()
         if tok.available:
             self.assertTrue(any("کتاب" in t for t in tok("كتاب‌هاي من")))
-    def test_agent_cites(self):
-        docs = [{"docid": "d1", "title": "تهران", "text": "تهران پایتخت ایران است. شهر بزرگی است."},
-                {"docid": "d2", "title": "اصفهان", "text": "اصفهان شهر تاریخی است."},
-                {"docid": "d3", "title": "شیراز", "text": "شیراز شهر شعر است."}]
-        tok = RisheTokenizer()
-        bm = BM25([tok(d["title"] + " " + d["text"]) for d in docs])
-        state = CitationAgent(bm.search, docs, tok).run("پایتخت ایران کجاست؟")
-        self.assertIn("d1", state.citations)
-        self.assertIn("[d1]", state.answer)
 
 if __name__ == "__main__":
     unittest.main()

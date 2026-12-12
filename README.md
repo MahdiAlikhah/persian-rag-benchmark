@@ -34,8 +34,6 @@ Real:
   exports (quantized inference, disclosed — may differ slightly
   from fp32). Doc indexing took 421.5s first run on this shared
   4-core CPU; rerank latency ~3.0s/query sequential.
-- Citation agent (`agent.py`): extractive answers, every sentence cited
-  `[docid]`, no LLM — so it cannot hallucinate, and also cannot synthesize.
 
 Not real / not claimed:
 - **Not full-corpus MIRACL.** Pooled-subset numbers are inflated versus
@@ -47,24 +45,21 @@ Not real / not claimed:
 - **Latency is indicative, not a serving benchmark**: shared/
   throttled CPU (BM25 stage measured 53.8 ms/query in the v2 run
   vs 13.8 in v1).
-- **No LLM generation, no LangGraph runtime yet.** The agent is written
-  as LangGraph-shaped nodes (retrieve → grade → rewrite → compose) over a
-  state dict, ready to port; the compose node is extractive in v1.
+- **No LLM generation yet.** Retrieval only; answer composition is a
+  future extension point, not faked.
 
 ## Architecture
 
 ```
-query ─► tokenizer ─► retriever ─► ranked docs ─► citation agent ─► cited answer
-         raw | Rishe    BM25 | TF-IDF | RRF        retrieve → grade_evidence
-         Rishe+lemma    dense e5 | hybrid RRF      ↺ rewrite_query (if weak)
+query ─► tokenizer ─► retriever ─► ranked docs
+         raw | Rishe    BM25 | TF-IDF | RRF
+         Rishe+lemma    dense e5 | hybrid RRF
                         └─► cross-encoder rerank top-50
-                                                   compose (extractive, [docid])
 ```
 
 - `persian_rag/tokenize.py` — raw baseline vs Rishe (with labelled fallback)
 - `persian_rag/retrievers.py` — BM25 (k1=1.5, b=0.75), TF-IDF, RRF (k=60)
 - `persian_rag/metrics.py` — graded nDCG@10, Recall@100, MRR
-- `persian_rag/agent.py` — citation agent + graph outline
 - `scripts/download_miracl_fa_subset.py` — reproducible subset build
 - `scripts/run_benchmark.py` — v1 lexical variants, writes results/
 - `persian_rag/dense.py` + `scripts/run_benchmark_v2.py` — v2 dense/hybrid/rerank, merges into results/
@@ -80,7 +75,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 11 tests
+.venv/bin/python -m unittest discover -s tests          # 10 tests
 ```
 
 ## Findings so far
@@ -101,5 +96,5 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 - Weighted RRF / score fusion; rerank dense-only top-50; larger e5
 - Full-corpus run (2.2M docs) with an inverted-index engine (e.g. Pyserini/BM25S)
-- LLM compose node in LangGraph with citation-faithfulness eval
+- LLM compose node with citation-faithfulness eval
 - HF Space demo; error analysis per query type

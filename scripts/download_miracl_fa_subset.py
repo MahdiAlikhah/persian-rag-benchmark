@@ -37,7 +37,7 @@ def main() -> None:
     print(f"topics lines={len(topics_raw.strip().splitlines())} judged docs={len(judged)}")
 
     rng = random.Random(42)
-    kept, reservoir, seen = {}, [], 0
+    kept, reservoir, seen, unjudged = {}, [], 0, 0
     for url in SHARDS:
         print("streaming", url.rsplit("/", 1)[-1], flush=True)
         with urllib.request.urlopen(url) as resp:
@@ -48,11 +48,12 @@ def main() -> None:
                     if doc["docid"] in judged:
                         kept[doc["docid"]] = doc
                     else:
-                        # reservoir sampling for distractors
+                        # reservoir sampling over unjudged docs only
+                        unjudged += 1
                         if len(reservoir) < DISTRACTORS:
                             reservoir.append(doc)
                         else:
-                            j = rng.randint(0, seen - 1)
+                            j = rng.randint(0, unjudged - 1)
                             if j < DISTRACTORS:
                                 reservoir[j] = doc
         print(f"  seen={seen} judged kept={len(kept)}", flush=True)
