@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "persian-rag-bench"
+name = "persian-rag-benchmark"
 version = "0.1.0"
 description = "Persian RAG evaluation tools: retrieval metrics with bootstrap CIs, plus claim-level faithfulness checking."
 readme = "README.md"
