@@ -1,8 +1,8 @@
-﻿# Results â€” pooled MIRACL-fa dev subset (actual runs)
+# Results - pooled MIRACL-fa dev subset (actual runs)
 
-Docs: 11405 (6405 judged + 5000 sampled distractors) Â· Queries: 632 Â· Rishe 1.1.5
+Docs: 11405 (6405 judged + 5000 sampled distractors) - Queries: 632 - Rishe 1.1.5
 
-## v1 â€” lexical
+## v1 - lexical
 
 | System | nDCG@10 | Recall@100 | MRR | ms/query |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Docs: 11405 (6405 judged + 5000 sampled distractors) Â· Queries: 632 Â· Rish
 | tfidf_rishe | 0.5305 | 0.9306 | 0.5029 | 11.57 |
 | hybrid_rrf | 0.5565 | 0.9279 | 0.5269 | 27.4 |
 
-## v2 â€” dense + hybrid + rerank
+## v2 - dense + hybrid + rerank
 
 Dense: `intfloat/multilingual-e5-small` (384d, exact cosine, doc indexing 421.5s first run, embeddings cached thereafter). Reranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` on hybrid top-50. CPU: 4 cores, ONNX Runtime qint8 AVX512-VNNI. Latency is sequential single-query wall time after warmup; indexing excluded.
 

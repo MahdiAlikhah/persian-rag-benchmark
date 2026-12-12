@@ -1,4 +1,4 @@
-﻿"""Evaluate external Persian RAG ranking files against qrels.
+"""Evaluate external Persian RAG ranking files against qrels.
 
 Inputs:
 - qrels: whitespace TSV with at least: query_id ignore doc_id grade

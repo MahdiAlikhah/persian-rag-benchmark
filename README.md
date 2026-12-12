@@ -76,8 +76,8 @@ query ─► tokenizer ─► retriever ─► ranked docs
 - `scripts/evaluate_run.py` — score external TREC/JSON runs against qrels
 - `scripts/evaluate_answers.py` — score generated answers against a corpus
 - `scripts/download_miracl_fa_subset.py` — reproducible subset build
-- `scripts/run_benchmark.py` — v1 lexical variants, writes results/
-- `persian_rag/dense.py` + `scripts/run_benchmark_v2.py` — v2 dense/hybrid/rerank, merges into results/
+- `scripts/run_benchmark.py` — v1 lexical variants, writes `results/v1-results.json` (with per-query runs)
+- `persian_rag/dense.py` + `scripts/run_benchmark_v2.py` — v2 dense/hybrid/rerank, writes `results/v2-results.json`
 
 ## Reproduce
 
@@ -98,10 +98,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 You do not need to use this project's retrievers. Export your system's
 per-query ranking and score it against a qrels file.
 
-Install once (from a clone):
+Install from PyPI:
 
 ```bash
-pip install .
+pip install persian-rag-benchmark
 persian-rag-eval YOUR_QRELS.tsv YOUR_RUN.trec BASELINE_RUN.trec
 persian-rag-faithfulness answers.jsonl --corpus corpus.jsonl  # see below
 ```

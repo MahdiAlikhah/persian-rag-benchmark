@@ -1,4 +1,4 @@
-﻿"""Evaluate generated Persian RAG answers for lexical faithfulness.
+"""Evaluate generated Persian RAG answers for lexical faithfulness.
 
 Answer files may be JSONL:
   {"query_id": "q1", "answer": "...", "retrieved_docids": ["d1", "d2"]}
