@@ -92,7 +92,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## Evaluate your own Persian RAG run
 
 You do not need to use this project's retrievers. Export your system's
-per-query ranking and score it against a qrels file:
+per-query ranking and score it against a qrels file.
+
+Install once (from a clone; commands wrap `scripts/`):
+
+```bash
+pip install .
+persian-rag-eval YOUR_QRELS.tsv YOUR_RUN.trec BASELINE_RUN.trec
+persian-rag-faithfulness answers.jsonl --corpus corpus.jsonl  # see below
+```
 
 ```bash
 python scripts/evaluate_run.py YOUR_QRELS.tsv YOUR_RUN.trec BASELINE_RUN.trec

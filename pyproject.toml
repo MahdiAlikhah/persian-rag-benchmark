@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persian-rag-bench"
+version = "0.1.0"
+description = "Persian RAG evaluation tools: retrieval metrics with bootstrap CIs, plus claim-level faithfulness checking."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["rishe>=1.1.5"]
+
+[project.scripts]
+persian-rag-eval = "persian_rag.cli:eval_main"
+persian-rag-faithfulness = "persian_rag.cli:faithfulness_main"
+
+[tool.setuptools.packages.find]
+include = ["persian_rag*"]
