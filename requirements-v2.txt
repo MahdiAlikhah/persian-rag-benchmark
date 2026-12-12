@@ -1,0 +1,7 @@
+# v2 dense + rerank: ONNX Runtime CPU, qint8 AVX512-VNNI model exports
+# (downloaded from HF on first run; embeddings cached in data/cache/)
+-r requirements.txt
+onnxruntime
+transformers
+huggingface-hub
+numpy
