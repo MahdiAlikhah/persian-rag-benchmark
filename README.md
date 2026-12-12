@@ -98,7 +98,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 You do not need to use this project's retrievers. Export your system's
 per-query ranking and score it against a qrels file.
 
-Install once (from a clone; commands wrap `scripts/`):
+Install once (from a clone):
 
 ```bash
 pip install .

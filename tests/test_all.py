@@ -1,9 +1,11 @@
-import importlib.util, sys, tempfile, unittest
+import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from persian_rag.tokenize import raw_tokenize, RisheTokenizer
 from persian_rag.retrievers import BM25, Tfidf, rrf
 from persian_rag.faithfulness import evaluate_answers, score_answer
+from persian_rag import evaluate_answers as evaluate_answers_cli
+from persian_rag import evaluate_run as evaluate_run_cli
 from persian_rag.metrics import (
     bootstrap_ci, evaluate, mrr, ndcg_at_k, paired_bootstrap,
     per_query_scores, recall_at_k,
@@ -66,11 +68,7 @@ class TestTokenizeAndAgent(unittest.TestCase):
 
 class TestEvaluateRunCli(unittest.TestCase):
     def test_loads_trec_json_and_bom(self):
-        root = Path(__file__).resolve().parent.parent
-        spec = importlib.util.spec_from_file_location(
-            "evaluate_run", root / "scripts" / "evaluate_run.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = evaluate_run_cli
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             qrels = tmp / "qrels.tsv"
@@ -129,11 +127,7 @@ class TestFaithfulness(unittest.TestCase):
         self.assertEqual(result["faithfulness"], 1.0)
 
     def test_load_answers_jsonl_and_json(self):
-        root = Path(__file__).resolve().parent.parent
-        spec = importlib.util.spec_from_file_location(
-            "evaluate_answers", root / "scripts" / "evaluate_answers.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = evaluate_answers_cli
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             jsonl = tmp / "answers.jsonl"
