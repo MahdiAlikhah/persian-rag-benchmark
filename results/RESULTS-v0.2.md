@@ -1,6 +1,6 @@
 # Results v0.2 — weighted fusion, dense rerank, error analysis
 
-Pooled MIRACL-fa dev subset (same as v0.1): 11405 docs, 632 queries, Rishe 1.1.5, `intfloat/multilingual-e5-small` + `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (qint8 ONNX CPU). Run 2026-12-13. Local/unpublished; v0.1 files untouched.
+Pooled MIRACL-fa dev subset (same as v0.1): 11405 docs, 632 queries, Rishe 1.1.5, `intfloat/multilingual-e5-small` + `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (qint8 ONNX CPU). Run 2026-12-13. v0.1 files untouched.
 
 ## Anchor reproduction
 
