@@ -73,3 +73,48 @@ def rrf(
         for rank, (doc, _) in enumerate(ranking, start=1):
             scores[doc] += weight / (k + rank)
     return sorted(scores.items(), key=lambda x: -x[1])[:top_k]
+
+def score_fusion(
+    bm_hits: list[tuple[int, float]],
+    dense_hits: list[tuple[int, float]],
+    w_dense: float,
+    top_k: int = 100,
+    norm: str = "minmax",
+) -> list[tuple[int, float]]:
+    """Weighted score fusion of BM25 + dense rankings.
+
+    Each system's scores are normalized over its own top-K (missing doc = 0
+    after normalization), then combined as
+    ``(1 - w_dense) * bm + w_dense * dense``. ``norm`` is one of
+    ``"minmax"`` ([0, 1]; default — the variant whose gain survived in
+    v0.2), ``"max"`` (score / max), or ``"zscore"`` ((s-mean)/std shifted
+    so the worst observed score is 0).
+
+    Unlike RRF this keeps score magnitudes, which is exactly why it can
+    beat dense alone where RRF cannot: dense confidence is informative.
+    """
+    def normalized(hits: list[tuple[int, float]]) -> dict[int, float]:
+        if not hits:
+            return {}
+        vals = [s for _, s in hits]
+        if norm == "max":
+            hi = max(vals) or 1.0
+            return {d: s / hi for d, s in hits}
+        if norm == "zscore":
+            mu = sum(vals) / len(vals)
+            sd = (sum((v - mu) ** 2 for v in vals) / len(vals)) ** 0.5 or 1.0
+            z = {d: (s - mu) / sd for d, s in hits}
+            floor = min(z.values())
+            return {d: v - floor for d, v in z.items()}
+        if norm != "minmax":
+            raise ValueError(f"unknown norm: {norm!r} (want minmax|max|zscore)")
+        lo, hi = min(vals), max(vals)
+        span = (hi - lo) or 1.0
+        return {d: (s - lo) / span for d, s in hits}
+
+    nb, nd = normalized(bm_hits), normalized(dense_hits)
+    fused = [
+        (d, (1.0 - w_dense) * nb.get(d, 0.0) + w_dense * nd.get(d, 0.0))
+        for d in set(nb) | set(nd)
+    ]
+    return sorted(fused, key=lambda x: -x[1])[:top_k]

@@ -2,7 +2,7 @@ import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from persian_rag.tokenize import raw_tokenize, RisheTokenizer
-from persian_rag.retrievers import BM25, Tfidf, rrf
+from persian_rag.retrievers import BM25, Tfidf, rrf, score_fusion
 from persian_rag.faithfulness import evaluate_answers, score_answer
 from persian_rag import evaluate_answers as evaluate_answers_cli
 from persian_rag import evaluate_run as evaluate_run_cli
@@ -29,6 +29,20 @@ class TestRetrievers(unittest.TestCase):
     def test_rrf_weight_length_mismatch(self):
         with self.assertRaises(ValueError):
             rrf([[(0, 1.0)]], weights=[1.0, 2.0])
+    def test_score_fusion_weights_dense_and_keeps_bm25_only_docs(self):
+        bm = [(0, 10.0), (1, 5.0)]
+        dense = [(1, 0.9), (2, 0.1)]
+        fused = score_fusion(bm, dense, w_dense=0.8)
+        # doc1: 0.2*0 + 0.8*1 = 0.8; doc0: 0.2*1 + 0.8*0 = 0.2; doc2: 0
+        self.assertEqual([d for d, _ in fused], [1, 0, 2])
+        self.assertAlmostEqual(fused[0][1], 0.8)
+    def test_score_fusion_norm_variants(self):
+        bm = [(0, 10.0), (1, 5.0)]
+        dense = [(0, 0.5), (1, 0.5)]
+        self.assertEqual(score_fusion(bm, dense, 0.5, norm="max")[0][0], 0)
+        self.assertEqual(score_fusion(bm, dense, 0.5, norm="zscore")[0][0], 0)
+        with self.assertRaises(ValueError):
+            score_fusion(bm, dense, 0.5, norm="bogus")
     def test_no_match_empty(self):
         self.assertEqual(BM25(DOCS).search(["ناموجود"]), [])
 

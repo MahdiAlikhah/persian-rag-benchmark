@@ -12,10 +12,16 @@ This project measures it — honestly, on real MIRACL-fa judgments.
   (0.6989) while raising Recall@100 to 0.9984; cross-encoder
   reranking the hybrid top-50 recovers to **0.7397** — best, but only
   +0.009 over dense alone at ~54x the query latency on this CPU.
+- v0.2 fusion: min-max **score fusion** (w_dense=0.75–0.80) of
+  BM25+Rishe-lemma and e5-small reaches **nDCG@10 0.7430** — above
+  dense alone and above hybrid+rerank, at ~66ms/query instead of
+  ~3.1s. Weighted RRF never beats dense (negative result, kept).
 All on 632 MIRACL-fa dev queries over an 11,405-doc pooled subset.
 
 Full table: [results/RESULTS.md](results/RESULTS.md) ·
-Machine-readable: [results/results.json](results/results.json)
+Machine-readable: [results/results.json](results/results.json) ·
+v0.2: [results/RESULTS-v0.2.md](results/RESULTS-v0.2.md) ·
+[results/results-v0.2.json](results/results-v0.2.json)
 (published record — reruns write separate `results/v1-results.json` /
 `results/v2-results.json` with per-query runs saved)
 
@@ -26,7 +32,11 @@ raw ΔnDCG@10 +0.056 [0.041, 0.072], lemma vs Rishe-only +0.036
 rerank-hybrid vs dense-only Δ +0.007 [−0.013, +0.028] — **not
 significant** (the +0.009 headline was noise); rerank vs unranked
 hybrid +0.042 [0.019, 0.065] and hybrid dilution −0.035 [−0.055, −0.016]
-are both established.
+are both established. v0.2 (results/results-v0.2.json): score fusion
+vs dense Δ +0.012 [+0.002, +0.022], p≈0.018 — established, but the
+weight was selected on the same dev queries (post-hoc). Dense+rerank
+vs dense Δ −0.0003, p=0.98 — the reranker adds nothing on dense's own
+ordering; its v0.1 gain was hybrid candidate-pool rescue.
 
 ## What is real, what is not
 
@@ -90,7 +100,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
                                                         # docs (~7 min here) +
                                                         # reranks 632 queries;
                                                         # embeddings/progress cached
-.venv/bin/python -m unittest discover -s tests          # 22 tests
+.venv/bin/python -m unittest discover -s tests          # 24 tests
 ```
 
 ## Evaluate your own Persian RAG run
@@ -180,10 +190,18 @@ sample). Use the score as a grounding smoke test, not a verdict.
    ~3s/query on this CPU. Dense-only is the sensible default; rerank
    where latency budget allows, and try weighted fusion / reranking
    dense top-50.
+6. **Score fusion is the cheap win** (v0.2): min-max-normalized
+   weighted score fusion (w_dense 0.75–0.80) reaches 0.7430, above
+   dense alone (+0.012, CI excludes 0) and hybrid+rerank, at fusion
+   latency instead of ~3s/query. The gain is a plateau across weights
+   and survives z-score normalization but not max-normalization, so
+   the claim must name the normalization. Weighted RRF never beats
+   dense (best +0.0002, p=0.93); dense+rerank equals dense (p=0.98).
+   Full tables + error analysis: `results/RESULTS-v0.2.md`.
 
 ## Roadmap (v3)
 
-- Tune weighted RRF / score fusion; rerank dense-only top-50; larger e5
+- Larger e5; test whether the score-fusion gain survives scale-up
 - Full-corpus run (2.2M docs) with an inverted-index engine (e.g. Pyserini/BM25S)
 - Calibrate the lexical faithfulness check against human/LLM judgments; LLM compose node
 - HF Space demo; error analysis per query type

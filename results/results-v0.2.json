@@ -1,0 +1,1877 @@
+{
+  "version": "v0.2 experiments (local, unpublished)",
+  "date": "2026-12-13",
+  "subset": {
+    "source": "MIRACL-fa dev (miracl/miracl + miracl/miracl-corpus, HF, apache-2.0)",
+    "subset_type": "pooled: all judged docs + reservoir-sampled distractors (seed 42)",
+    "full_corpus_docs_streamed": 2207172,
+    "judged_docs_kept": 6405,
+    "judged_docs_missing": 0,
+    "distractors": 5000,
+    "subset_docs": 11405,
+    "warning": "NOT full-corpus MIRACL; metrics inflated, not leaderboard-comparable."
+  },
+  "queries_evaluated": 632,
+  "rishe_version": "1.1.5",
+  "dense_model": "intfloat/multilingual-e5-small",
+  "rerank_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "inference": "ONNX Runtime CPU, qint8 AVX512-VNNI exports, 256-token truncation",
+  "cpu_count": 4,
+  "runs_recomputed_at": "2026-12-13T11:43:15+0000",
+  "stage_ms_per_query_this_session": {
+    "bm25_raw": 15.57,
+    "bm25_rishe": 15.07,
+    "bm25_rishe_lemma": 19.0,
+    "dense_e5": 46.59
+  },
+  "index_s_this_session": {
+    "bm25_raw": 1.2,
+    "bm25_rishe": 5.14,
+    "bm25_rishe_lemma": 6.4
+  },
+  "anchors": {
+    "bm25_raw": {
+      "nDCG@10": 0.539852744956309,
+      "Recall@100": 0.9246552893309222,
+      "MRR": 0.5125531558610837,
+      "queries": 632,
+      "ms_per_query": 15.57
+    },
+    "bm25_rishe": {
+      "nDCG@10": 0.5564298848900394,
+      "Recall@100": 0.928151371308017,
+      "MRR": 0.5341301892673973,
+      "queries": 632,
+      "ms_per_query": 15.07
+    },
+    "bm25_rishe_lemma": {
+      "nDCG@10": 0.5927564904262025,
+      "Recall@100": 0.9550896624472573,
+      "MRR": 0.5644984535296578,
+      "queries": 632,
+      "ms_per_query": 19.0
+    },
+    "dense_e5": {
+      "nDCG@10": 0.7310798681074333,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.6975899364348732,
+      "queries": 632,
+      "ms_per_query": 46.59
+    },
+    "hybrid_rrf_equal_recomputed": {
+      "nDCG@10": 0.6988995497957169,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.663260970156937,
+      "queries": 632
+    },
+    "hybrid_bm25lemma_dense_rrf_cached_v2run": {
+      "nDCG@10": 0.6988995497957169,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.663260970156937,
+      "queries": 632
+    },
+    "hybrid_rerank50_cached_v2run": {
+      "nDCG@10": 0.7397293280624487,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7065156022509285,
+      "queries": 632
+    },
+    "bm25_rishe_lemma_cached_v2run": {
+      "nDCG@10": 0.5927564904262025,
+      "Recall@100": 0.9550896624472573,
+      "MRR": 0.5644984535296578,
+      "queries": 632
+    },
+    "dense_e5_cached_v2run": {
+      "nDCG@10": 0.7310798681074333,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.6975899364348732,
+      "queries": 632
+    }
+  },
+  "anchor_drift_vs_v0.1": {
+    "dense_vs_cached_top10_overlap": 1.0,
+    "dense_vs_cached_top100_overlap": 1.0,
+    "dense_identical_top100_frac": 1.0,
+    "bm25lemma_vs_cached_identical_top100_frac": 1.0,
+    "hybrid_recomputed_vs_cached_identical_top100_frac": 1.0
+  },
+  "weighted_rrf_sweep": [
+    {
+      "w_dense": 0.5,
+      "nDCG@10": 0.6988995497957169,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.663260970156937,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.032180318311716444,
+        "ci95": [
+          -0.05160088646718288,
+          -0.013010003879348985
+        ],
+        "p_two_sided": 0.0012,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.55,
+      "nDCG@10": 0.709710967216356,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6783829613704285,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.021368900891077337,
+        "ci95": [
+          -0.03969236881485781,
+          -0.0034854901363892674
+        ],
+        "p_two_sided": 0.0182,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.6,
+      "nDCG@10": 0.7139185495067216,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6803273242449615,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.017161318600711652,
+        "ci95": [
+          -0.03483816835630076,
+          0.00010847810281906392
+        ],
+        "p_two_sided": 0.052,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.65,
+      "nDCG@10": 0.7202824707525491,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6873359479547261,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.010797397354884062,
+        "ci95": [
+          -0.02751808121471248,
+          0.005613746812791863
+        ],
+        "p_two_sided": 0.21,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.7,
+      "nDCG@10": 0.725611647989826,
+      "Recall@100": 0.995253164556962,
+      "MRR": 0.6950190425525496,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.0054682201176071655,
+        "ci95": [
+          -0.020976517881744327,
+          0.009486168085612132
+        ],
+        "p_two_sided": 0.4784,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.75,
+      "nDCG@10": 0.7262253792875624,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.6934752438263578,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.004854488819871001,
+        "ci95": [
+          -0.018431108859935905,
+          0.00843378355914738
+        ],
+        "p_two_sided": 0.4692,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.8,
+      "nDCG@10": 0.7241652896928937,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.69106966320062,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.006914578414539522,
+        "ci95": [
+          -0.018318294226046448,
+          0.004261684687356771
+        ],
+        "p_two_sided": 0.2318,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.85,
+      "nDCG@10": 0.7266934669856878,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.6916380632687409,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.004386401121745378,
+        "ci95": [
+          -0.01419779838956754,
+          0.004881325512436075
+        ],
+        "p_two_sided": 0.3702,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.9,
+      "nDCG@10": 0.7289382707973973,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.688325422380011,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.002141597310036032,
+        "ci95": [
+          -0.009035996873783054,
+          0.00448505421861778
+        ],
+        "p_two_sided": 0.5444,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.95,
+      "nDCG@10": 0.7312746892059144,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.6939271567040555,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.0001948210984811047,
+        "ci95": [
+          -0.004417254057810722,
+          0.004561135466319991
+        ],
+        "p_two_sided": 0.9318,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    }
+  ],
+  "weighted_score_fusion_sweep": [
+    {
+      "w_dense": 0.5,
+      "nDCG@10": 0.7185185652815008,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6735928741240763,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.012561302825932472,
+        "ci95": [
+          -0.03017987645122129,
+          0.004513052409725331
+        ],
+        "p_two_sided": 0.1594,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.55,
+      "nDCG@10": 0.7279046401547644,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6854172472392953,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.003175227952668829,
+        "ci95": [
+          -0.01961544618365564,
+          0.0129238358225853
+        ],
+        "p_two_sided": 0.6978,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.6,
+      "nDCG@10": 0.7341393591788326,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6951565015943972,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.003059491071399352,
+        "ci95": [
+          -0.011842340834302252,
+          0.01777338997860615
+        ],
+        "p_two_sided": 0.693,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.65,
+      "nDCG@10": 0.7379939005969293,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.6994835102223839,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.006914032489495997,
+        "ci95": [
+          -0.0061123880503065435,
+          0.019779495673034383
+        ],
+        "p_two_sided": 0.3084,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.7,
+      "nDCG@10": 0.7402021141819842,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7000522505888495,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.009122246074551022,
+        "ci95": [
+          -0.0022160511112488176,
+          0.02040283675389352
+        ],
+        "p_two_sided": 0.1168,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.75,
+      "nDCG@10": 0.7430463200771031,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7067557301043359,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.01196645196966985,
+        "ci95": [
+          0.001853434468711061,
+          0.02207829510259499
+        ],
+        "p_two_sided": 0.018,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.8,
+      "nDCG@10": 0.7430261802598287,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7091705476606155,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.011946312152395363,
+        "ci95": [
+          0.003088348104035389,
+          0.020898863502901193
+        ],
+        "p_two_sided": 0.0084,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.85,
+      "nDCG@10": 0.7409150312377484,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7054466345575747,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.00983516313031512,
+        "ci95": [
+          0.0024738757378680795,
+          0.017220240440688237
+        ],
+        "p_two_sided": 0.0104,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.9,
+      "nDCG@10": 0.7400439070938135,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7081687563862585,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.008964038986380185,
+        "ci95": [
+          0.0027187076669249813,
+          0.015432800727103834
+        ],
+        "p_two_sided": 0.0048,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    {
+      "w_dense": 0.95,
+      "nDCG@10": 0.737980005372444,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7035057857485273,
+      "queries": 632,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.006900137265010815,
+        "ci95": [
+          0.001984494053385803,
+          0.01200094758520597
+        ],
+        "p_two_sided": 0.0048,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    }
+  ],
+  "best_weighted_rrf": {
+    "w_dense": 0.95,
+    "nDCG@10": 0.7312746892059144,
+    "Recall@100": 0.9949367088607595,
+    "MRR": 0.6939271567040555,
+    "queries": 632,
+    "bootstrap_vs_dense": {
+      "mean_diff": 0.0001948210984811047,
+      "ci95": [
+        -0.004417254057810722,
+        0.004561135466319991
+      ],
+      "p_two_sided": 0.9318,
+      "n_resamples": 10000,
+      "seed": 42
+    }
+  },
+  "best_score_fusion": {
+    "w_dense": 0.75,
+    "nDCG@10": 0.7430463200771031,
+    "Recall@100": 0.9984177215189873,
+    "MRR": 0.7067557301043359,
+    "queries": 632,
+    "bootstrap_vs_dense": {
+      "mean_diff": 0.01196645196966985,
+      "ci95": [
+        0.001853434468711061,
+        0.02207829510259499
+      ],
+      "p_two_sided": 0.018,
+      "n_resamples": 10000,
+      "seed": 42
+    }
+  },
+  "fusion_robustness": {
+    "score_fusion_norm_variants": [
+      {
+        "norm": "minmax",
+        "w_dense": 0.7,
+        "nDCG@10": 0.7402021141819842,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7000522505888495,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.009122246074551022,
+          "ci95": [
+            -0.0022160511112488176,
+            0.02040283675389352
+          ],
+          "p_two_sided": 0.1168,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "minmax",
+        "w_dense": 0.75,
+        "nDCG@10": 0.7430463200771031,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7067557301043359,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.01196645196966985,
+          "ci95": [
+            0.001853434468711061,
+            0.02207829510259499
+          ],
+          "p_two_sided": 0.018,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "minmax",
+        "w_dense": 0.8,
+        "nDCG@10": 0.7430261802598287,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7091705476606155,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.011946312152395363,
+          "ci95": [
+            0.003088348104035389,
+            0.020898863502901193
+          ],
+          "p_two_sided": 0.0084,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "minmax",
+        "w_dense": 0.85,
+        "nDCG@10": 0.7409150312377484,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7054466345575747,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.00983516313031512,
+          "ci95": [
+            0.0024738757378680795,
+            0.017220240440688237
+          ],
+          "p_two_sided": 0.0104,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "max",
+        "w_dense": 0.7,
+        "nDCG@10": 0.6715808375264494,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6266261746881897,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.059499030580983964,
+          "ci95": [
+            -0.08176940805820793,
+            -0.03735854737446308
+          ],
+          "p_two_sided": 0.0,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "max",
+        "w_dense": 0.75,
+        "nDCG@10": 0.6806933428774848,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6360769528750067,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.05038652522994842,
+          "ci95": [
+            -0.07189086547699118,
+            -0.028973016516046137
+          ],
+          "p_two_sided": 0.0,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "max",
+        "w_dense": 0.8,
+        "nDCG@10": 0.6900829107954148,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6477941364474117,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.040996957312018474,
+          "ci95": [
+            -0.0616624327405761,
+            -0.020018277192735037
+          ],
+          "p_two_sided": 0.0,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "max",
+        "w_dense": 0.85,
+        "nDCG@10": 0.702579264011229,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6606682520406535,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.028500604096204207,
+          "ci95": [
+            -0.04802343905948913,
+            -0.009131643077507773
+          ],
+          "p_two_sided": 0.0038,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "zscore",
+        "w_dense": 0.7,
+        "nDCG@10": 0.7400517029278834,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7002107907868651,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.00897183482045005,
+          "ci95": [
+            -0.0030575266758672546,
+            0.020842624709426164
+          ],
+          "p_two_sided": 0.1458,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "zscore",
+        "w_dense": 0.75,
+        "nDCG@10": 0.7421631477512252,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7036878640386024,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.01108327964379186,
+          "ci95": [
+            0.0009192308185494109,
+            0.0213950883195734
+          ],
+          "p_two_sided": 0.0312,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "zscore",
+        "w_dense": 0.8,
+        "nDCG@10": 0.7438793954074415,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7106735010880257,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.012799527300008258,
+          "ci95": [
+            0.003670991226929954,
+            0.021986177699119765
+          ],
+          "p_two_sided": 0.005,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "norm": "zscore",
+        "w_dense": 0.85,
+        "nDCG@10": 0.7404550933857135,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7065293425761446,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.009375225278280195,
+          "ci95": [
+            0.0018722845462390686,
+            0.017039242905100914
+          ],
+          "p_two_sided": 0.0184,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      }
+    ],
+    "score_fusion_fine_grid": [
+      {
+        "w_dense": 0.675,
+        "nDCG@10": 0.738975505323401,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.6993946854020793,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.7,
+        "nDCG@10": 0.7402021141819842,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7000522505888495,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.725,
+        "nDCG@10": 0.741905480002882,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.703737695993167,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.75,
+        "nDCG@10": 0.7430463200771031,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7067557301043359,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.775,
+        "nDCG@10": 0.7433331858607862,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7098886043136524,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.8,
+        "nDCG@10": 0.7430261802598287,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7091705476606155,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.825,
+        "nDCG@10": 0.7417961846419381,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7064986242600803,
+        "queries": 632
+      },
+      {
+        "w_dense": 0.85,
+        "nDCG@10": 0.7409150312377484,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7054466345575747,
+        "queries": 632
+      }
+    ],
+    "rrf_k_sensitivity": [
+      {
+        "k": 10,
+        "w_dense": 0.7,
+        "nDCG@10": 0.7370006280468314,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.7026636335393383,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.005920759939398222,
+          "ci95": [
+            -0.005098821338399745,
+            0.01688635937870113
+          ],
+          "p_two_sided": 0.3026,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 10,
+        "w_dense": 0.8,
+        "nDCG@10": 0.7356587986803198,
+        "Recall@100": 0.9968354430379747,
+        "MRR": 0.6963403883073411,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.0045789305728865136,
+          "ci95": [
+            -0.0023821180413234277,
+            0.011625482103294778
+          ],
+          "p_two_sided": 0.2056,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 10,
+        "w_dense": 0.9,
+        "nDCG@10": 0.7342782885266157,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6957005270876124,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.003198420419182354,
+          "ci95": [
+            2.6342382163358098e-05,
+            0.006361259120190825
+          ],
+          "p_two_sided": 0.0476,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 30,
+        "w_dense": 0.7,
+        "nDCG@10": 0.7308215471491032,
+        "Recall@100": 0.9984177215189873,
+        "MRR": 0.6972301173045264,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.0002583209583301536,
+          "ci95": [
+            -0.013902413530702644,
+            0.013081163993733528
+          ],
+          "p_two_sided": 0.9624,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 30,
+        "w_dense": 0.8,
+        "nDCG@10": 0.7308897853520915,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6952082024866835,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.00019008275534182986,
+          "ci95": [
+            -0.009808258264120535,
+            0.009094980716855086
+          ],
+          "p_two_sided": 0.9598,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 30,
+        "w_dense": 0.9,
+        "nDCG@10": 0.733004102901404,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6915836097798123,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": 0.0019242347939707725,
+          "ci95": [
+            -0.003571055375058274,
+            0.007285495751556364
+          ],
+          "p_two_sided": 0.4972,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 60,
+        "w_dense": 0.7,
+        "nDCG@10": 0.725611647989826,
+        "Recall@100": 0.995253164556962,
+        "MRR": 0.6950190425525496,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.0054682201176071655,
+          "ci95": [
+            -0.020976517881744327,
+            0.009486168085612132
+          ],
+          "p_two_sided": 0.4784,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 60,
+        "w_dense": 0.8,
+        "nDCG@10": 0.7241652896928937,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.69106966320062,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.006914578414539522,
+          "ci95": [
+            -0.018318294226046448,
+            0.004261684687356771
+          ],
+          "p_two_sided": 0.2318,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 60,
+        "w_dense": 0.9,
+        "nDCG@10": 0.7289382707973973,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.688325422380011,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.002141597310036032,
+          "ci95": [
+            -0.009035996873783054,
+            0.00448505421861778
+          ],
+          "p_two_sided": 0.5444,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 100,
+        "w_dense": 0.7,
+        "nDCG@10": 0.7235288887790344,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6943431570026916,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.007550979328398831,
+          "ci95": [
+            -0.02328179477940371,
+            0.00781710869072043
+          ],
+          "p_two_sided": 0.3394,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 100,
+        "w_dense": 0.8,
+        "nDCG@10": 0.719554087855824,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6891512706444296,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.011525780251609285,
+          "ci95": [
+            -0.024298666904466613,
+            0.00075951002197024
+          ],
+          "p_two_sided": 0.0674,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "k": 100,
+        "w_dense": 0.9,
+        "nDCG@10": 0.7268483468933981,
+        "Recall@100": 0.9949367088607595,
+        "MRR": 0.6882707394574483,
+        "queries": 632,
+        "bootstrap_vs_dense": {
+          "mean_diff": -0.004231521214035252,
+          "ci95": [
+            -0.01302464929082565,
+            0.004116630989598596
+          ],
+          "p_two_sided": 0.3386,
+          "n_resamples": 10000,
+          "seed": 42
+        }
+      }
+    ]
+  },
+  "rerank": {
+    "dense_rerank50": {
+      "nDCG@10": 0.7307446423204016,
+      "Recall@100": 0.9949367088607595,
+      "MRR": 0.697850816734147,
+      "queries": 632,
+      "rerank_stage_ms_per_query": 2991.57,
+      "total_ms_per_query": 3038.16,
+      "bootstrap_vs_dense": {
+        "mean_diff": -0.0003352257870316868,
+        "ci95": [
+          -0.020133160195871705,
+          0.019600537674546396
+        ],
+        "p_two_sided": 0.9832,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    "hybrid_rerank50_cached_v2run": {
+      "nDCG@10": 0.7397293280624487,
+      "Recall@100": 0.9984177215189873,
+      "MRR": 0.7065156022509285,
+      "queries": 632,
+      "v2_total_ms_per_query": 3082.55,
+      "v2_rerank_stage_ms_per_query": 2971.67,
+      "bootstrap_vs_dense": {
+        "mean_diff": 0.008649459955015417,
+        "ci95": [
+          -0.011461536104648564,
+          0.02866638679044391
+        ],
+        "p_two_sided": 0.394,
+        "n_resamples": 10000,
+        "seed": 42
+      }
+    },
+    "dense_rerank50_vs_hybrid_rerank50_bootstrap": {
+      "mean_diff": -0.008984685742047105,
+      "ci95": [
+        -0.015002818982663159,
+        -0.0029759459215253385
+      ],
+      "p_two_sided": 0.0048,
+      "n_resamples": 10000,
+      "seed": 42
+    },
+    "dense_ms_per_query_this_session": 46.59,
+    "config": "same cross-encoder, qint8 ONNX, batch_size=8, 256-token truncation, reorders top-50 only (Recall@100 = dense Recall@100 by construction)"
+  },
+  "error_analysis": {
+    "lemma_vs_raw": {
+      "bootstrap": {
+        "mean_diff": 0.052903745469893404,
+        "ci95": [
+          0.0374598656157976,
+          0.06907102242163743
+        ],
+        "p_two_sided": 0.0,
+        "n_resamples": 10000,
+        "seed": 42
+      },
+      "wins_gt_0.01": 236,
+      "losses_lt_-0.01": 131,
+      "ties_within_0.01": 265,
+      "wins_gt_0.05": 189,
+      "losses_lt_-0.05": 88
+    },
+    "dense_vs_lemma": {
+      "bootstrap": {
+        "mean_diff": 0.13832337768123085,
+        "ci95": [
+          0.11104670073669441,
+          0.16526288760655028
+        ],
+        "p_two_sided": 0.0,
+        "n_resamples": 10000,
+        "seed": 42
+      },
+      "dense_ndcg0": 17,
+      "lemma_ndcg0": 78,
+      "raw_ndcg0": 102,
+      "dense_lt_lemma": 161,
+      "dense_gt_lemma": 361,
+      "dense_ndcg_lt_0.3": 30
+    },
+    "by_length": [
+      {
+        "bucket": "<=3",
+        "n": 0
+      },
+      {
+        "bucket": "4-6",
+        "n": 143,
+        "bm25_raw": 0.5580246170810984,
+        "bm25_rishe_lemma": 0.6346524130284872,
+        "lemma_minus_raw": 0.07662779594738867,
+        "dense_e5": 0.7291449273416722,
+        "dense_minus_lemma": 0.09449251431318507
+      },
+      {
+        "bucket": "7-10",
+        "n": 410,
+        "bm25_raw": 0.539540244897979,
+        "bm25_rishe_lemma": 0.5841339194163094,
+        "lemma_minus_raw": 0.044593674518330455,
+        "dense_e5": 0.7371556876827117,
+        "dense_minus_lemma": 0.15302176826640218
+      },
+      {
+        "bucket": ">10",
+        "n": 79,
+        "bm25_raw": 0.5085811919192256,
+        "bm25_rishe_lemma": 0.5616696193113846,
+        "lemma_minus_raw": 0.05308842739215907,
+        "dense_e5": 0.7030496213180624,
+        "dense_minus_lemma": 0.14138000200667766
+      }
+    ],
+    "by_lemma_change": [
+      {
+        "bucket": "0",
+        "n": 75,
+        "bm25_raw": 0.555737567807402,
+        "bm25_rishe_lemma": 0.6047885119840484,
+        "lemma_minus_raw": 0.04905094417664636,
+        "dense_e5": 0.7342021383754609,
+        "dense_minus_lemma": 0.12941362639141263
+      },
+      {
+        "bucket": "<=0.34",
+        "n": 477,
+        "bm25_raw": 0.5515097043923579,
+        "bm25_rishe_lemma": 0.5943518084224498,
+        "lemma_minus_raw": 0.042842104030091914,
+        "dense_e5": 0.736844856154124,
+        "dense_minus_lemma": 0.14249304773167404
+      },
+      {
+        "bucket": "<=0.67",
+        "n": 79,
+        "bm25_raw": 0.44856314217313165,
+        "bm25_rishe_lemma": 0.5665462143423761,
+        "lemma_minus_raw": 0.11798307216924447,
+        "dense_e5": 0.6899027832939385,
+        "dense_minus_lemma": 0.12335656895156233
+      },
+      {
+        "bucket": ">0.67",
+        "n": 1,
+        "bm25_raw": 1.0,
+        "bm25_rishe_lemma": 1.0,
+        "lemma_minus_raw": 0.0,
+        "dense_e5": 1.0,
+        "dense_minus_lemma": 0.0
+      }
+    ],
+    "lemma_vs_rishe": {
+      "bootstrap": {
+        "mean_diff": 0.036326605536163056,
+        "ci95": [
+          0.022496849202282454,
+          0.050569769000498845
+        ],
+        "p_two_sided": 0.0,
+        "n_resamples": 10000,
+        "seed": 42
+      },
+      "wins_gt_0.01": 197,
+      "losses_lt_-0.01": 129,
+      "ties_within_0.01": 306
+    },
+    "query_length": {
+      "min": 4,
+      "median": 8.0,
+      "mean": 8.020569620253164,
+      "max": 16
+    },
+    "zero_ndcg_granularity": {
+      "bm25_raw": {
+        "n_zero": 102,
+        "of_zero_recall100_gt_0": 72,
+        "mean_recall100_of_zero": 0.6436274509803922,
+        "top1_title_matches_relevant_title": 4
+      },
+      "bm25_rishe_lemma": {
+        "n_zero": 78,
+        "of_zero_recall100_gt_0": 60,
+        "mean_recall100_of_zero": 0.6987179487179487,
+        "top1_title_matches_relevant_title": 5
+      },
+      "dense_e5": {
+        "n_zero": 17,
+        "of_zero_recall100_gt_0": 14,
+        "mean_recall100_of_zero": 0.8235294117647058,
+        "top1_title_matches_relevant_title": 0
+      }
+    },
+    "by_has_digit": [
+      {
+        "bucket": "True",
+        "n": 3,
+        "bm25_raw": 0.8790975193773317,
+        "bm25_rishe_lemma": 0.9662966042046574,
+        "lemma_minus_raw": 0.0871990848273256,
+        "dense_e5": 0.8571428346713699,
+        "dense_minus_lemma": -0.10915376953328748
+      },
+      {
+        "bucket": "False",
+        "n": 629,
+        "bm25_raw": 0.5382347253644759,
+        "bm25_rishe_lemma": 0.5909749000584197,
+        "lemma_minus_raw": 0.052740174693943806,
+        "dense_e5": 0.7304786138948868,
+        "dense_minus_lemma": 0.13950371383646704
+      }
+    ],
+    "by_has_latin": [
+      {
+        "bucket": "True",
+        "n": 1,
+        "bm25_raw": 1.0,
+        "bm25_rishe_lemma": 1.0,
+        "lemma_minus_raw": 0.0,
+        "dense_e5": 1.0,
+        "dense_minus_lemma": 0.0
+      },
+      {
+        "bucket": "False",
+        "n": 631,
+        "bm25_raw": 0.5391235100037834,
+        "bm25_rishe_lemma": 0.5921110965916956,
+        "lemma_minus_raw": 0.05298758658791225,
+        "dense_e5": 0.7306536872328017,
+        "dense_minus_lemma": 0.13854259064110602
+      }
+    ],
+    "by_has_zwnj": [
+      {
+        "bucket": "True",
+        "n": 62,
+        "bm25_raw": 0.5922250180429341,
+        "bm25_rishe_lemma": 0.6256384776698001,
+        "lemma_minus_raw": 0.03341345962686609,
+        "dense_e5": 0.6898084869402619,
+        "dense_minus_lemma": 0.06417000927046185
+      },
+      {
+        "bucket": "False",
+        "n": 570,
+        "bm25_raw": 0.534156111743378,
+        "bm25_rishe_lemma": 0.5891798532172497,
+        "lemma_minus_raw": 0.05502374147387182,
+        "dense_e5": 0.7355690358835116,
+        "dense_minus_lemma": 0.14638918266626189
+      }
+    ],
+    "by_has_arabic_variant": [
+      {
+        "bucket": "True",
+        "n": 6,
+        "bm25_raw": 0.5654972581177715,
+        "bm25_rishe_lemma": 0.5890232953682899,
+        "lemma_minus_raw": 0.023526037250518463,
+        "dense_e5": 0.8528416235830312,
+        "dense_minus_lemma": 0.2638183282147413
+      },
+      {
+        "bucket": "False",
+        "n": 626,
+        "bm25_raw": 0.5396069509004484,
+        "bm25_rishe_lemma": 0.5927922718484827,
+        "lemma_minus_raw": 0.05318532094803438,
+        "dense_e5": 0.729912822527795,
+        "dense_minus_lemma": 0.13712055067931223
+      }
+    ],
+    "by_has_quote": [
+      {
+        "bucket": "True",
+        "n": 2,
+        "bm25_raw": 0.6853328452006593,
+        "bm25_rishe_lemma": 0.7853208594776601,
+        "lemma_minus_raw": 0.09998801427700077,
+        "dense_e5": 0.9157773147918112,
+        "dense_minus_lemma": 0.13045645531415118
+      },
+      {
+        "bucket": "False",
+        "n": 630,
+        "bm25_raw": 0.5393909033682318,
+        "bm25_rishe_lemma": 0.5921451749688962,
+        "lemma_minus_raw": 0.052754271600664496,
+        "dense_e5": 0.730493527006848,
+        "dense_minus_lemma": 0.13834835203795173
+      }
+    ],
+    "by_has_colloquial_marker": [
+      {
+        "bucket": "True",
+        "n": 0
+      },
+      {
+        "bucket": "False",
+        "n": 632,
+        "bm25_raw": 0.539852744956309,
+        "bm25_rishe_lemma": 0.5927564904262025,
+        "lemma_minus_raw": 0.052903745469893404,
+        "dense_e5": 0.7310798681074334,
+        "dense_minus_lemma": 0.13832337768123085
+      }
+    ],
+    "examples_lemma_helps": [
+      {
+        "qid": "4834055#0",
+        "query": "سامورایی ها به چه اصولی معتقد بودند؟",
+        "features": {
+          "len_raw_tokens": 7,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.333
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.5,
+          "bm25_rishe_lemma": 1.0,
+          "dense_e5": 0.3869
+        },
+        "lemma_minus_raw": 1.0,
+        "dense_top1_title": "سامورایی",
+        "lemma_top1_title": "سامورایی"
+      },
+      {
+        "qid": "4106300#0",
+        "query": "سنتزهای نامتقارن چگونه ایجاد می شوند؟",
+        "features": {
+          "len_raw_tokens": 6,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.4
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.3155,
+          "bm25_rishe_lemma": 1.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 1.0,
+        "dense_top1_title": "سنتز نامتقارن",
+        "lemma_top1_title": "سنتز نامتقارن"
+      },
+      {
+        "qid": "5887#0",
+        "query": "کانگوروها در چه قاره ای زندگی می کنند؟",
+        "features": {
+          "len_raw_tokens": 8,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.5
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.6309,
+          "bm25_rishe_lemma": 1.0,
+          "dense_e5": 0.6309
+        },
+        "lemma_minus_raw": 1.0,
+        "dense_top1_title": "کانگورو",
+        "lemma_top1_title": "کانگورو"
+      },
+      {
+        "qid": "348887#0",
+        "query": "ویروسها چگونه منتشر میشوند؟",
+        "features": {
+          "len_raw_tokens": 4,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.5
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 1.0,
+          "dense_e5": 0.6309
+        },
+        "lemma_minus_raw": 1.0,
+        "dense_top1_title": "ویروس رایانه‌ای",
+        "lemma_top1_title": "چرخه زندگی ویروس"
+      },
+      {
+        "qid": "4989417#0",
+        "query": "پروتستان و کاتولیک چه اختلاف عقایدی ارند؟",
+        "features": {
+          "len_raw_tokens": 7,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.143
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 1.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 1.0,
+        "dense_top1_title": "مارتین لوتر",
+        "lemma_top1_title": "مارتین لوتر"
+      },
+      {
+        "qid": "5714386#0",
+        "query": "برنامه های شبکه بی بی سی  شامل چه برنامه هایی است؟",
+        "features": {
+          "len_raw_tokens": 11,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.25
+        },
+        "n_relevant": 2,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.5706,
+          "bm25_rishe_lemma": 0.8772,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 0.8772,
+        "dense_top1_title": "سی‌بی‌سی تله‌ویژن",
+        "lemma_top1_title": "سی‌بی‌سی تله‌ویژن"
+      }
+    ],
+    "examples_lemma_hurts": [
+      {
+        "qid": "1984479#0",
+        "query": "اولین ترانه ایمَجین دِرَگِنْز چه نام دارد؟",
+        "features": {
+          "len_raw_tokens": 12,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.143
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 1.0,
+          "bm25_rishe": 0.3562,
+          "bm25_rishe_lemma": 0.3562,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": -0.6438,
+        "dense_top1_title": "ایمجین درگنز",
+        "lemma_top1_title": "ما کی هستیم (ترانه ایمجین درگنز)"
+      },
+      {
+        "qid": "284571#0",
+        "query": "ابراهیم گلستان از چه سبکی در نوشته هایش استفاده میکند؟",
+        "features": {
+          "len_raw_tokens": 10,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.222
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 1.0,
+          "bm25_rishe": 1.0,
+          "bm25_rishe_lemma": 0.4307,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": -0.5693,
+        "dense_top1_title": "ابراهیم گلستان",
+        "lemma_top1_title": "کتاب‌شناسی ابراهیم گلستان"
+      },
+      {
+        "qid": "39849#0",
+        "query": "انواع میکروسکوپ ها را نام ببرید؟",
+        "features": {
+          "len_raw_tokens": 6,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.6
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 1.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 0.5,
+          "dense_e5": 0.6309
+        },
+        "lemma_minus_raw": -0.5,
+        "dense_top1_title": "میکروسکوپ نوری",
+        "lemma_top1_title": "میکروسکوپ نوری"
+      },
+      {
+        "qid": "3855737#0",
+        "query": "شبکه‌های ارتباط تلفنی و شبکه‌های اجتماعیچگونه به هم وصل می شوند؟",
+        "features": {
+          "len_raw_tokens": 11,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": true,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.3
+        },
+        "n_relevant": 2,
+        "ndcg": {
+          "bm25_raw": 0.6131,
+          "bm25_rishe": 0.3066,
+          "bm25_rishe_lemma": 0.1772,
+          "dense_e5": 0.5438
+        },
+        "lemma_minus_raw": -0.4359,
+        "dense_top1_title": "شبکه مخابراتی",
+        "lemma_top1_title": "شبکه خصوصی مجازی"
+      },
+      {
+        "qid": "5439948#0",
+        "query": "لباس سنتی کرد از چه خصوصیاتی برخوردار است؟",
+        "features": {
+          "len_raw_tokens": 8,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.25
+        },
+        "n_relevant": 2,
+        "ndcg": {
+          "bm25_raw": 0.4228,
+          "bm25_rishe": 0.4228,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 0.4416
+        },
+        "lemma_minus_raw": -0.4228,
+        "dense_top1_title": "سطر (سنقر)",
+        "lemma_top1_title": "لباس محلی اقوام ایرانی بر پایه استان‌ها"
+      },
+      {
+        "qid": "470964#0",
+        "query": "مناطق ماوراءالنهر به چه مناطقی گفته می شد؟",
+        "features": {
+          "len_raw_tokens": 8,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.333
+        },
+        "n_relevant": 3,
+        "ndcg": {
+          "bm25_raw": 0.7123,
+          "bm25_rishe": 0.4942,
+          "bm25_rishe_lemma": 0.3152,
+          "dense_e5": 0.906
+        },
+        "lemma_minus_raw": -0.3971,
+        "dense_top1_title": "ماوراءالنهر",
+        "lemma_top1_title": "ماوراءالنهر"
+      }
+    ],
+    "examples_dense_zero_lemma_good": [
+      {
+        "qid": "63732#0",
+        "query": "اثر شبکه چیست و چطور روی حوزه ارزهای دیجیتال تاثیر می‌گذارد؟",
+        "features": {
+          "len_raw_tokens": 11,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": true,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.182
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.6309,
+          "bm25_rishe": 0.6309,
+          "bm25_rishe_lemma": 0.6309,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": 0.0,
+        "dense_top1_title": "اثر شبکه‌ای",
+        "lemma_top1_title": "لایت‌کوین"
+      },
+      {
+        "qid": "5330125#0",
+        "query": "ثقات در لغت نامه دهخدا به چه معنی است؟",
+        "features": {
+          "len_raw_tokens": 9,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.0
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.3333,
+          "bm25_rishe": 0.3562,
+          "bm25_rishe_lemma": 0.5,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": 0.1667,
+        "dense_top1_title": "معلقات",
+        "lemma_top1_title": "انفیه"
+      },
+      {
+        "qid": "863801#0",
+        "query": "آهنگ باران عشق ساخته کیست؟",
+        "features": {
+          "len_raw_tokens": 5,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.2
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.3869,
+          "bm25_rishe": 0.3869,
+          "bm25_rishe_lemma": 0.5,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": 0.1131,
+        "dense_top1_title": "باران عشق",
+        "lemma_top1_title": "باران عشق"
+      },
+      {
+        "qid": "327244#0",
+        "query": "کشتار دانشگاه کونترال در چه تاریخی اتفاق افتاد؟",
+        "features": {
+          "len_raw_tokens": 8,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.125
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.6309,
+          "bm25_rishe": 0.6309,
+          "bm25_rishe_lemma": 0.5,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": -0.1309,
+        "dense_top1_title": "کشتار دانشگاه کنت",
+        "lemma_top1_title": "محمود احمدی‌نژاد"
+      },
+      {
+        "qid": "2124646#0",
+        "query": "طبق استاندارد طبقه‌بندی متحد خاک، ماسه به چند گروه طبقه بندی می شود؟",
+        "features": {
+          "len_raw_tokens": 13,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": true,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.091
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.6309,
+          "bm25_rishe": 0.4307,
+          "bm25_rishe_lemma": 0.4307,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": -0.2003,
+        "dense_top1_title": "ماسه",
+        "lemma_top1_title": "ماسه"
+      },
+      {
+        "qid": "4382756#0",
+        "query": "ورزش های غیر هوازی چه تاثیری بر سوزاندن چربی دارد؟",
+        "features": {
+          "len_raw_tokens": 10,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.333
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.3155,
+          "bm25_rishe": 0.6309,
+          "bm25_rishe_lemma": 0.3333,
+          "dense_e5": 0.0
+        },
+        "lemma_minus_raw": 0.0179,
+        "dense_top1_title": "ورزش",
+        "lemma_top1_title": "کاهش وزن"
+      }
+    ],
+    "examples_lemma_zero_dense_good": [
+      {
+        "qid": "113314#0",
+        "query": "سازمان اطلاعاتی ایران چه وظایفی دارد؟",
+        "features": {
+          "len_raw_tokens": 6,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.333
+        },
+        "n_relevant": 2,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 0.0,
+        "dense_top1_title": "وزارت اطلاعات",
+        "lemma_top1_title": "فرماندهی انتظامی جمهوری اسلامی ایران"
+      },
+      {
+        "qid": "5184732#0",
+        "query": "برندگان مسابقه تلنگ بر چه اساسی انتخاب می شوند؟",
+        "features": {
+          "len_raw_tokens": 9,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.25
+        },
+        "n_relevant": 2,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 0.0,
+        "dense_top1_title": "امریکاز گات تلنت",
+        "lemma_top1_title": "رویال رامبل (۲۰۲۲)"
+      },
+      {
+        "qid": "264663#0",
+        "query": "پیشوند و پسوند چه تاثیری بر کعنای کلمه دارند؟",
+        "features": {
+          "len_raw_tokens": 9,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.222
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.3155,
+          "bm25_rishe": 0.301,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": -0.3155,
+        "dense_top1_title": "پسوند",
+        "lemma_top1_title": "پسوند"
+      },
+      {
+        "qid": "5750287#0",
+        "query": "ایران چند استان و چند شهر دارد؟",
+        "features": {
+          "len_raw_tokens": 7,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.143
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 0.0,
+        "dense_top1_title": "ایران",
+        "lemma_top1_title": "طرح‌های پیشنهادی برای تقسیمات کشوری در ایران"
+      },
+      {
+        "qid": "2690049#0",
+        "query": "جنیفر لوپز در چه سالی اولین ترانه خود را منتشر کرد؟",
+        "features": {
+          "len_raw_tokens": 11,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.182
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.2891,
+          "bm25_rishe": 0.301,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": -0.2891,
+        "dense_top1_title": "جنیفر لوپز",
+        "lemma_top1_title": "اولین عشق (ترانه جنیفر لوپز)"
+      },
+      {
+        "qid": "231061#0",
+        "query": "اولین پادشاه آشوری چه نام داشت؟",
+        "features": {
+          "len_raw_tokens": 6,
+          "has_digit": false,
+          "has_latin": false,
+          "has_zwnj": false,
+          "has_arabic_variant": false,
+          "has_quote": false,
+          "has_colloquial_marker": false,
+          "lemma_change_frac": 0.167
+        },
+        "n_relevant": 1,
+        "ndcg": {
+          "bm25_raw": 0.0,
+          "bm25_rishe": 0.0,
+          "bm25_rishe_lemma": 0.0,
+          "dense_e5": 1.0
+        },
+        "lemma_minus_raw": 0.0,
+        "dense_top1_title": "آشور-ناصیر-پال دوم",
+        "lemma_top1_title": "آشوربانی‌پال"
+      }
+    ]
+  },
+  "notes": [
+    "Pooled subset, NOT full-corpus MIRACL; inflated, not leaderboard-comparable; between-system comparison only.",
+    "Fusion candidate pool = union of BM25-lemma top-100 and dense top-100, output top-100 (same as v2 RRF).",
+    "Bootstrap: paired per-query nDCG@10, 10000 resamples, seed 42. Best-weight CIs are post-hoc (weight selected on the same dev queries) and uncorrected for sweep selection.",
+    "Latency sequential single-query wall time after warmup on a shared CPU; indicative, not a serving benchmark. Rerank scores under qint8 are batch-size sensitive, so batch_size=8 matches v2."
+  ]
+}
