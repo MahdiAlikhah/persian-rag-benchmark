@@ -1,8 +1,6 @@
 name: Publish distribution to PyPI
 
 on:
-  release:
-    types: [published]
   push:
     tags:
       - "v*"
