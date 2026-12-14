@@ -1,0 +1,435 @@
+{
+ "version": "v0.3 evidence pilot (LLM-proposed, unreviewed)",
+ "date": "2026-12-14",
+ "source": "MIRACL-fa dev, pooled corpus-subset (same as v0.1/v0.2)",
+ "selection": "40 queries with >=2 positive qrels docs, stratified (2:15, 3:10, 4:8, 5+:7), random.Random(42)",
+ "annotator": {
+  "model": "openai/gpt-6-luna (BACKUP_LLM gateway)",
+  "temperature": 0,
+  "note": "LLM-proposed from question + positively-judged docs; NOT human-verified. 1 query returned an empty set (judged docs do not answer it) and is excluded from evaluation."
+ },
+ "format": "{qid: [slot, ...]}; slot = {acceptable_docids: [docid, ...], primary: bool}; any one acceptable docid satisfies the slot",
+ "queries_with_evidence": 39,
+ "evidence": {
+  "5471489#0": [
+   {
+    "acceptable_docids": [
+     "6837#4",
+     "2430229#1"
+    ],
+    "primary": false
+   }
+  ],
+  "3312802#0": [
+   {
+    "acceptable_docids": [
+     "1828977#0",
+     "4841278#0"
+    ],
+    "primary": false
+   }
+  ],
+  "2567016#0": [
+   {
+    "acceptable_docids": [
+     "309748#4"
+    ],
+    "primary": false
+   }
+  ],
+  "1588758#0": [
+   {
+    "acceptable_docids": [
+     "354055#1"
+    ],
+    "primary": false
+   }
+  ],
+  "5909970#0": [
+   {
+    "acceptable_docids": [
+     "5331896#2"
+    ],
+    "primary": false
+   }
+  ],
+  "3655923#0": [
+   {
+    "acceptable_docids": [
+     "395346#3",
+     "6369#16"
+    ],
+    "primary": false
+   }
+  ],
+  "4394914#0": [
+   {
+    "acceptable_docids": [
+     "8955#97"
+    ],
+    "primary": false
+   }
+  ],
+  "558636#0": [
+   {
+    "acceptable_docids": [
+     "27458#61"
+    ],
+    "primary": false
+   }
+  ],
+  "5830156#0": [
+   {
+    "acceptable_docids": [
+     "308897#60"
+    ],
+    "primary": false
+   }
+  ],
+  "5184732#0": [
+   {
+    "acceptable_docids": [
+     "5156660#2",
+     "651522#1"
+    ],
+    "primary": false
+   }
+  ],
+  "5879026#0": [
+   {
+    "acceptable_docids": [
+     "10927#0"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "10924#3"
+    ],
+    "primary": false
+   }
+  ],
+  "228648#0": [
+   {
+    "acceptable_docids": [
+     "5405025#24"
+    ],
+    "primary": false
+   }
+  ],
+  "4426550#0": [
+   {
+    "acceptable_docids": [
+     "4426550#5"
+    ],
+    "primary": false
+   }
+  ],
+  "4803487#0": [
+   {
+    "acceptable_docids": [
+     "5317701#8"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "7319#0"
+    ],
+    "primary": false
+   }
+  ],
+  "4860306#0": [
+   {
+    "acceptable_docids": [
+     "4860306#0"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "4860306#2"
+    ],
+    "primary": false
+   }
+  ],
+  "142940#0": [
+   {
+    "acceptable_docids": [
+     "225954#8"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "324281#30"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "737859#4"
+    ],
+    "primary": false
+   }
+  ],
+  "156584#0": [
+   {
+    "acceptable_docids": [
+     "156584#0",
+     "2418662#0",
+     "288430#1"
+    ],
+    "primary": false
+   }
+  ],
+  "4314332#0": [
+   {
+    "acceptable_docids": [
+     "504706#0"
+    ],
+    "primary": false
+   }
+  ],
+  "5381475#0": [
+   {
+    "acceptable_docids": [
+     "3526518#0",
+     "41653#0",
+     "955398#0"
+    ],
+    "primary": false
+   }
+  ],
+  "782998#0": [
+   {
+    "acceptable_docids": [
+     "4923811#2"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "4923811#3"
+    ],
+    "primary": false
+   }
+  ],
+  "5868464#0": [
+   {
+    "acceptable_docids": [
+     "438965#0"
+    ],
+    "primary": false
+   }
+  ],
+  "5061459#0": [
+   {
+    "acceptable_docids": [
+     "7569#14"
+    ],
+    "primary": false
+   }
+  ],
+  "4979425#0": [
+   {
+    "acceptable_docids": [
+     "348973#0"
+    ],
+    "primary": false
+   }
+  ],
+  "5658206#0": [
+   {
+    "acceptable_docids": [
+     "19818#39"
+    ],
+    "primary": false
+   }
+  ],
+  "344741#0": [
+   {
+    "acceptable_docids": [
+     "2681#1"
+    ],
+    "primary": false
+   }
+  ],
+  "1338719#0": [
+   {
+    "acceptable_docids": [
+     "288295#8"
+    ],
+    "primary": false
+   }
+  ],
+  "184925#0": [
+   {
+    "acceptable_docids": [
+     "22172#53",
+     "5158768#9"
+    ],
+    "primary": false
+   }
+  ],
+  "17809#0": [
+   {
+    "acceptable_docids": [
+     "21811#2"
+    ],
+    "primary": false
+   }
+  ],
+  "434744#0": [
+   {
+    "acceptable_docids": [
+     "21388#0",
+     "408221#2",
+     "657693#1"
+    ],
+    "primary": false
+   }
+  ],
+  "2430114#0": [
+   {
+    "acceptable_docids": [
+     "67799#1",
+     "67799#2",
+     "68032#0"
+    ],
+    "primary": false
+   }
+  ],
+  "4809078#0": [
+   {
+    "acceptable_docids": [
+     "4743#43"
+    ],
+    "primary": false
+   }
+  ],
+  "2325660#0": [
+   {
+    "acceptable_docids": [
+     "1027#74"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "1027#75"
+    ],
+    "primary": false
+   }
+  ],
+  "2677583#0": [
+   {
+    "acceptable_docids": [
+     "1372698#2"
+    ],
+    "primary": false
+   }
+  ],
+  "5225954#0": [
+   {
+    "acceptable_docids": [
+     "3598726#1"
+    ],
+    "primary": false
+   }
+  ],
+  "2465961#0": [
+   {
+    "acceptable_docids": [
+     "1470#3",
+     "1470#4",
+     "171317#6",
+     "171317#7"
+    ],
+    "primary": false
+   }
+  ],
+  "5563035#0": [
+   {
+    "acceptable_docids": [
+     "5333851#1"
+    ],
+    "primary": false
+   }
+  ],
+  "450965#0": [
+   {
+    "acceptable_docids": [
+     "53331#33"
+    ],
+    "primary": false
+   }
+  ],
+  "236780#0": [
+   {
+    "acceptable_docids": [
+     "13118#3"
+    ],
+    "primary": false
+   },
+   {
+    "acceptable_docids": [
+     "25635#0",
+     "3998613#1"
+    ],
+    "primary": false
+   }
+  ],
+  "4727789#0": [
+   {
+    "acceptable_docids": [
+     "3533556#21",
+     "654426#2"
+    ],
+    "primary": false
+   }
+  ]
+ },
+ "reasons": {
+  "5471489#0": "Both documents identify Pope Francis as the leader of Catholics worldwide.",
+  "3312802#0": "Both documents give the predecessor chamber’s founding year as 1305 and state it later became the Iran Chamber of Commerce.",
+  "2567016#0": "The stingray is named for its triangular appearance; the other document explains the name of a different fish.",
+  "1588758#0": "The exothermic-reaction document explains how these reactions release heat as reactants form lower-energy products.",
+  "5909970#0": "The solar-prominence document identifies hydrogen and helium, while the gas-giant document is about planets.",
+  "3655923#0": "Both documents provide Iran’s latitude range of 25°–40° north.",
+  "4394914#0": "The Germi document is the only one about the county asked about; the other document concerns the different county of Garmeh.",
+  "558636#0": "Document 27458#61 fully describes the waters and habitats where dolphins live; the other document only gives a regional example.",
+  "5830156#0": "The document directly explains what special effects are used to portray and gives examples; the other document describes how practical effects are made.",
+  "5184732#0": "Both documents state that contestants advance based on judges’ votes, which is the selection basis they provide.",
+  "5879026#0": "The biography identifies Lenin, while the other document gives his age and death year, from which his birth year can be inferred.",
+  "228648#0": "Document 5405025#24 directly explains that the government views Bahá’í as a deviation from Islam and apostasy, which is why it is not recognized.",
+  "4426550#0": "The industrial glazing document lists the process stages; the other document describes life-cycle assessment.",
+  "1586454#0": "Neither document provides climate information about the village; unanswerable from judged set.",
+  "4803487#0": "The documents provide complementary effects: preventing foodborne illness and ensuring product quality and customer acceptance.",
+  "4860306#0": "The two brain-organoid passages together cover disease and brain research as well as development, drug testing, and patient-specific studies.",
+  "142940#0": "Together, the documents cover writing material, clothing and bedding, leather straps, and parts of traditional footwear.",
+  "156584#0": "Each document identifies John as the author or attributed author of Revelation.",
+  "4314332#0": "The container-ship document directly gives a cargo capacity of up to 19,000 containers; the other documents describe a historical example or an aircraft.",
+  "5381475#0": "Each document identifies Mohammad Shams as the composer of the song.",
+  "782998#0": "The exact construction date is unknown, and the map evidence gives the available approximate date for the mosque’s current prayer halls.",
+  "5868464#0": "Document 438965#0 directly identifies the black vulture as belonging to the New World vulture family.",
+  "5061459#0": "The Fuman document directly states that Rudkhan Castle is in Gilan Province.",
+  "4979425#0": "Only 348973#0 identifies causes of sleep disorders; the others describe types or consequences of sleep disorders.",
+  "5658206#0": "The Yazd document states that its Jewish population was estimated at 6,000 before the revolution.",
+  "344741#0": "This document explicitly names the four neighborhoods of old Tehran; the others list unrelated neighborhoods.",
+  "1338719#0": "The document directly names endangered chimpanzees and gorillas, which fully answers the question with specific animal examples.",
+  "184925#0": "Either near-duplicate overview covers the main medieval trade networks, markets, and financial practices; the others add nonessential detail.",
+  "17809#0": "Document 21811#2 directly explains the close relationship through physical chemistry and gives relevant examples; the others are unnecessary or narrower.",
+  "434744#0": "Each included document identifies Baba Taher with the fifth century, while the first and third give a more precise range.",
+  "2430114#0": "Any one of these documents states the peace-related efforts for which the prize is awarded.",
+  "4809078#0": "This document describes analog and digital video technologies used to record films and compares them with television.",
+  "2325660#0": "The two documents provide complementary information about summer and winter Olympic sports.",
+  "2677583#0": "This document identifies video game publishers and gives examples, which fully answers who publishes video games.",
+  "5225954#0": "The document explicitly says general anesthetics are used in three forms: gas, vapor, and injection.",
+  "2465961#0": "These documents provide the complete list of five countries bordering the Arctic; the remaining document adds countries but does not identify them as Arctic coastal states.",
+  "5563035#0": "This document identifies Disney Animation’s films as animated feature films, which directly answers the question.",
+  "450965#0": "This document covers Manichaean dualism, the soul’s entrapment in matter, salvation through knowledge and asceticism, and the ultimate triumph of light.",
+  "236780#0": "The answer needs a definition of nonconductors and a definition of semiconductors; the listed documents provide these separately.",
+  "4727789#0": "Both documents define it as cohabitation and a sexual relationship without a formally registered marriage."
+ }
+}

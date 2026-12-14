@@ -23,6 +23,125 @@ def mrr(ranked_docids: list[str], qrels: dict[str, int]) -> float:
             return 1.0 / i
     return 0.0
 
+# --- Multi-evidence metrics (v0.3) --------------------------------------------
+# Inspired by Complete Evidence Recall in arXiv:2612.15075 (Persian/English
+# insurance graph RAG). These need annotated evidence sets; they must NOT be
+# computed from MIRACL qrels, whose relevant docs are alternatives, not
+# jointly required pieces.
+#
+# An evidence set is a list of slots; each slot is one required fact/role and
+# carries the docids that can satisfy it (alternatives within a slot).
+# Accepted slot forms:
+#   "d1"                                 # flat set, 1 docid/slot
+#   ["d1", {"d1_alt"}, ["d2", "d2_alt"]] # slot as collection of alternatives
+#   {"acceptable_docids": [...], "primary": True}
+# A full annotation record {"evidence_slots": [...]} is accepted too.
+# See docs/V0.3-MULTI-EVIDENCE.md for definitions and annotation schema.
+
+def _evidence_slots(evidence) -> list[dict]:
+    """Normalize an evidence set to [{'docids': set, 'primary': bool}, ...]."""
+    if isinstance(evidence, dict):
+        evidence = evidence.get("evidence_slots", [])
+    slots = []
+    for item in evidence or []:
+        if isinstance(item, str):
+            slots.append({"docids": {item}, "primary": False})
+        elif isinstance(item, dict):
+            docids = item.get("acceptable_docids") or item.get("docids") or []
+            slots.append({"docids": set(docids),
+                          "primary": bool(item.get("primary"))})
+        else:  # set/list/tuple of alternative docids for one slot
+            slots.append({"docids": set(item), "primary": False})
+    return slots
+
+def _top_k_set(ranked_docids: list[str], k: int) -> set[str]:
+    if k <= 0:
+        raise ValueError("k must be positive")
+    seen: list[str] = []
+    for d in ranked_docids:  # duplicates keep first rank, don't consume slots
+        if d not in seen:
+            seen.append(d)
+            if len(seen) == k:
+                break
+    return set(seen)
+
+def _satisfied_slots(ranked_docids, evidence, k) -> tuple[int, int, list[dict]]:
+    slots = _evidence_slots(evidence)
+    if not slots:
+        raise ValueError("empty evidence set: annotate at least one slot")
+    if any(not s["docids"] for s in slots):
+        raise ValueError("evidence slot with no acceptable docids")
+    top = _top_k_set(ranked_docids, k)
+    # One doc may satisfy several slots if it genuinely contains several
+    # required facts (annotator lists it in each); that is intentional.
+    satisfied = sum(1 for s in slots if s["docids"] & top)
+    return satisfied, len(slots), slots
+
+def evidence_recall_at_k(ranked_docids: list[str], evidence, k: int = 10) -> float:
+    """Fraction of required evidence slots satisfied within top-k (0..1)."""
+    satisfied, total, _ = _satisfied_slots(ranked_docids, evidence, k)
+    return satisfied / total
+
+def cer_at_k(ranked_docids: list[str], evidence, k: int = 10) -> float:
+    """Complete Evidence Recall for one query: 1.0 iff every required slot
+    is satisfied within top-k, else 0.0. Mean over queries = CER@k."""
+    satisfied, total, _ = _satisfied_slots(ranked_docids, evidence, k)
+    return 1.0 if satisfied == total else 0.0
+
+def near_complete_at_k(ranked_docids: list[str], evidence, k: int = 10) -> float:
+    """Diagnostic: 1.0 iff at most one required slot is missing in top-k.
+    Separates 'one clause away' from 'evidence scattered' failures."""
+    satisfied, total, _ = _satisfied_slots(ranked_docids, evidence, k)
+    return 1.0 if total - satisfied <= 1 else 0.0
+
+def primary_passage_recall_at_k(ranked_docids: list[str], evidence,
+                                k: int = 10) -> float:
+    """1.0 iff the slot flagged primary is satisfied within top-k (the
+    main passage, cf. PPR in arXiv:2612.15075). Raises if no slot is
+    flagged primary, so PPR is never silently computed on a guess."""
+    slots = _evidence_slots(evidence)
+    primary = [s for s in slots if s["primary"]]
+    if len(primary) != 1:
+        raise ValueError("exactly one evidence slot must be flagged primary")
+    return 1.0 if primary[0]["docids"] & _top_k_set(ranked_docids, k) else 0.0
+
+def evaluate_evidence(run: dict[str, list[str]], evidence: dict,
+                      ks: tuple[int, ...] = (5, 10)) -> dict[str, float]:
+    """Aggregate multi-evidence metrics over annotated queries.
+
+    Queries with empty evidence sets are skipped and counted in
+    ``skipped_empty`` rather than scored as 0. PPR is reported only over
+    queries with exactly one primary slot (``ppr_queries`` says how many).
+    """
+    qids, skipped = [], 0
+    for q, ev in evidence.items():
+        if _evidence_slots(ev):
+            qids.append(q)
+        else:
+            skipped += 1
+    out: dict[str, float] = {"queries": len(qids), "skipped_empty": skipped}
+    if not qids:
+        return out
+    for k in ks:
+        out[f"CER@{k}"] = sum(cer_at_k(run.get(q, []), evidence[q], k)
+                               for q in qids) / len(qids)
+        out[f"EvidenceRecall@{k}"] = sum(
+            evidence_recall_at_k(run.get(q, []), evidence[q], k)
+            for q in qids) / len(qids)
+        out[f"NearComplete@{k}"] = sum(
+            near_complete_at_k(run.get(q, []), evidence[q], k)
+            for q in qids) / len(qids)
+        ppr_qids = [q for q in qids
+                    if sum(s["primary"] for s in _evidence_slots(evidence[q])) == 1]
+        if ppr_qids:
+            out[f"PPR@{k}"] = sum(
+                primary_passage_recall_at_k(run.get(q, []), evidence[q], k)
+                for q in ppr_qids) / len(ppr_qids)
+    out["ppr_queries"] = len([q for q in qids
+                              if sum(s["primary"]
+                                     for s in _evidence_slots(evidence[q])) == 1])
+    return out
+
 def evaluate(run: dict[str, list[str]], qrels: dict[str, dict[str, int]]) -> dict[str, float]:
     qids = [q for q in qrels if any(g > 0 for g in qrels[q].values())]
     if not qids:

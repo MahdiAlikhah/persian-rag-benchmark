@@ -7,9 +7,9 @@ from persian_rag.faithfulness import evaluate_answers, score_answer
 from persian_rag import evaluate_answers as evaluate_answers_cli
 from persian_rag import evaluate_run as evaluate_run_cli
 from persian_rag.metrics import (
-    bootstrap_ci, evaluate, mrr, ndcg_at_k, paired_bootstrap,
-    per_query_scores, recall_at_k,
-)
+    ndcg_at_k, recall_at_k, mrr, evaluate, per_query_scores, bootstrap_ci,
+    paired_bootstrap, evidence_recall_at_k, cer_at_k, near_complete_at_k,
+    primary_passage_recall_at_k, evaluate_evidence)
 
 DOCS = [["تهران", "پایتخت", "ایران"], ["اصفهان", "شهر", "تاریخی"], ["تهران", "شهر", "بزرگ"]]
 
@@ -71,6 +71,60 @@ class TestMetrics(unittest.TestCase):
         self.assertAlmostEqual(result["ci_low"], 0.2)
         self.assertAlmostEqual(result["ci_high"], 0.2)
         self.assertLess(result["p_value"], 0.05)
+    def test_evidence_metrics_flat_alternatives_and_dicts(self):
+        ranked = ["d1", "d2", "d3"]
+        # flat set = 2 of 3 required docs found
+        self.assertAlmostEqual(evidence_recall_at_k(ranked, ["d1", "d2", "d9"]), 2/3)
+        self.assertEqual(cer_at_k(ranked, ["d1", "d2", "d9"]), 0.0)
+        # collection slot: d9 satisfied by its alternative d3
+        self.assertAlmostEqual(evidence_recall_at_k(ranked, ["d1", ["d9", "d3"]]), 1.0)
+        self.assertEqual(cer_at_k(ranked, ["d1", ["d9", "d3"]]), 1.0)
+        # dict slot form: d9 slot unsatisfied, d1/d2 slot satisfied
+        slots = [{"acceptable_docids": ["d9"], "primary": False},
+                 {"acceptable_docids": ["d1", "d2"], "primary": True}]
+        self.assertAlmostEqual(evidence_recall_at_k(ranked, slots), 0.5)
+        self.assertEqual(cer_at_k(ranked, slots), 0.0)
+        # annotation record form
+        self.assertEqual(cer_at_k(ranked, {"evidence_slots": ["d1", "d2"]}), 1.0)
+    def test_evidence_duplicates_do_not_consume_k(self):
+        self.assertEqual(cer_at_k(["d1", "d1", "d1", "d2", "d3"],
+                                  ["d1", "d2", "d3"], k=3), 1.0)
+    def test_evidence_near_complete_and_empty_raises(self):
+        self.assertEqual(near_complete_at_k(["d1"], ["d1", "d2"]), 1.0)
+        self.assertEqual(near_complete_at_k(["d1"], ["d1", "d2", "d3"]), 0.0)
+        with self.assertRaises(ValueError):
+            evidence_recall_at_k(["d1"], [])
+        with self.assertRaises(ValueError):
+            evidence_recall_at_k(["d1"], [{"acceptable_docids": []}])
+    def test_ppr_requires_exactly_one_primary(self):
+        slots = [{"acceptable_docids": ["d1"], "primary": True},
+                 {"acceptable_docids": ["d9"]}]
+        self.assertEqual(primary_passage_recall_at_k(["d1", "d2"], slots), 1.0)
+        self.assertEqual(primary_passage_recall_at_k(
+            ["d2", "d1"], slots, k=1), 0.0)  # primary outside top-1
+        with self.assertRaises(ValueError):
+            primary_passage_recall_at_k(["d1"], ["d1"])  # no primary
+        with self.assertRaises(ValueError):
+            primary_passage_recall_at_k(
+                ["d1"], [{"acceptable_docids": ["d1"], "primary": True},
+                         {"acceptable_docids": ["d2"], "primary": True}])
+    def test_evaluate_evidence_aggregate(self):
+        run = {"q1": ["d1", "d2"], "q2": ["d1"], "q3": ["d1"], "q4": ["d1"]}
+        ev = {"q1": [{"acceptable_docids": ["d1"], "primary": True},
+                     {"acceptable_docids": ["d2"]}],
+              "q2": [{"acceptable_docids": ["d1"], "primary": True},
+                     {"acceptable_docids": ["d2"]}],
+              "q3": [],  # skipped, counted
+              "q4": ["d1"]}
+        m = evaluate_evidence(run, ev, ks=(10,))
+        # q1 complete; q2 half (d2 missing); q4 complete; q3 skipped
+        self.assertAlmostEqual(m["EvidenceRecall@10"], (1.0 + 0.5 + 1.0) / 3)
+        self.assertEqual(m["CER@10"], 2/3)
+        self.assertEqual(m["queries"], 3)
+        self.assertEqual(m["skipped_empty"], 1)
+        # PPR only over q1, q2 (exactly one primary); both have d1 in top-10
+        self.assertEqual(m["PPR@10"], 1.0)
+        self.assertEqual(m["ppr_queries"], 2)
 
 class TestTokenizeAndAgent(unittest.TestCase):
     def test_raw(self):
@@ -177,3 +231,61 @@ class TestDensePure(unittest.TestCase):
         self.assertEqual(rerank_order([0.1, 2.0, -1.0]), [1, 0, 2])
         self.assertNotEqual(fingerprint("m", ["a"], "query: "),
                             fingerprint("m", ["a"], "passage: "))
+
+
+class TestInsuranceCorpusChunker(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        path = (Path(__file__).resolve().parent.parent / "scripts"
+                / "download_insurance_corpus.py")
+        spec = importlib.util.spec_from_file_location("download_insurance_corpus", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        cls.mod = mod
+
+    def test_html_to_lines_strips_footer_and_chrome(self):
+        html = ("<nav>منو</nav><p>متن یک</p><script>var x=1;</script>"
+                "<p>متن دو</p><p>ویرایش ظاهر</p><p>پایان</p>")
+        self.assertEqual(self.mod.html_to_lines(html), ["متن یک", "متن دو"])
+
+    def test_chunk_articles_ordinals_and_chapters(self):
+        long = "متن آزمایشی این ماده که باید بلند باشد تا از حداقل طول گذر کند و ثبت شود"
+        lines = [
+            "آیین‌نامه آزمون",
+            "مصوب ۱۳۶۶ " + long,
+            "فصل اول شرایط",
+            "ماده ۱- موضوع",
+            long,
+            "ماده ۲- سقف",
+            long,
+            "فصل دوم استثنائات",
+            "ماده ۳- استثنا",
+            long,
+        ]
+        passages = self.mod.chunk_articles(lines, "آیین‌نامه آزمون")
+        self.assertEqual(len(passages), 4)  # preamble + 3 articles
+        self.assertEqual(passages[0]["title"], "آیین‌نامه آزمون - مقدمه")
+        self.assertIn("مصوب", passages[0]["text"])
+        self.assertIn("فصل اول", passages[1]["title"])
+        self.assertIn("فصل دوم", passages[3]["title"])
+        self.assertEqual(passages[1]["text"], long)
+
+    def test_chunk_articles_duplicate_printed_numbers(self):
+        long = "متن آزمایشی این ماده که باید بلند باشد تا از حداقل طول گذر کند و ثبت شود"
+        dup = self.mod.chunk_articles(
+            ["ماده ۳- اول", long, "ماده ۳- دوم", long], "آیین‌نامه")
+        self.assertEqual(len(dup), 2)
+        self.assertIn("ماده ۳ - دوم", dup[1]["title"])
+
+    def test_chunk_articles_annex_and_junk(self):
+        long = "متن آزمایشی این ماده که باید بلند باشد تا از حداقل طول گذر کند و ثبت شود"
+        passages = self.mod.chunk_articles(
+            ["ماده ۱- موضوع", long,
+             "مجموعه شرایط (A)", long,          # annex section start
+             "جدول شماره ۱/۱– نرخ", long,        # rate-table section start
+             "منابع", "لینک کوتاه"],             # junk -> dropped
+            "آیین‌نامه")
+        self.assertEqual(len(passages), 3)
+        self.assertIn("مجموعه شرایط (A)", passages[1]["title"])
+        self.assertIn("جدول شماره", passages[2]["title"])
