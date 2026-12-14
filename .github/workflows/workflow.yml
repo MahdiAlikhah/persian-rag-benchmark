@@ -32,6 +32,24 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - name: Extract changelog section for this tag
+        id: changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v ver="## [$version]" '
+            $0 ~ "^" ver {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "No CHANGELOG section for $version; falling back to generated notes." >&2
+            echo "body=" >> "$GITHUB_OUTPUT"
+          else
+            echo "body_file=release-notes.md" >> "$GITHUB_OUTPUT"
+          fi
+          cat release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: ${{ steps.changelog.outputs.body_file }}
+          generate_release_notes: ${{ steps.changelog.outputs.body_file == '' }}
