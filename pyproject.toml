@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "persian-rag-benchmark"
-version = "0.3.0"
+version = "0.4.0"
 description = "Persian RAG evaluation tools: retrieval metrics with bootstrap CIs, plus claim-level faithfulness checking."
 readme = "README.md"
 license = "MIT"
@@ -21,6 +21,7 @@ dense = ["numpy", "onnxruntime", "transformers", "huggingface-hub"]
 
 [project.scripts]
 persian-rag-eval = "persian_rag.evaluate_run:main"
+persian-rag-evidence = "persian_rag.evaluate_evidence:main"
 persian-rag-faithfulness = "persian_rag.evaluate_answers:main"
 
 [tool.setuptools.packages.find]

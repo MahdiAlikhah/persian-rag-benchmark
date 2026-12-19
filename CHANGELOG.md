@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-19
+
+### Added
+- `persian-rag-evidence` CLI (`persian_rag/evaluate_evidence.py` +
+  `scripts/evaluate_evidence.py` wrapper): scores TREC/JSON runs
+  against evidence-slot annotations (pilot JSONL schema or JSON
+  `{qid: [slots]}`), reporting CER@k, EvidenceRecall@k,
+  NearComplete@k and PPR@k with bootstrap 95% CIs, missing-query
+  counts, and paired CER/EvidenceRecall comparisons for two or more
+  runs. Also accepts the insurance-pilot baseline container
+  (`{"runs": {system: run}}`). `--ks` (default 5,10) and `--json`
+  options; malformed evidence fails with file/line errors.
+- README surfacing: multi-evidence headline with pilot
+  numbers and provisional-annotation caveat, a "Multi-evidence
+  evaluation" section with CLI usage, corrected test count, and a
+  v0.4 roadmap replacing the stale v3 list.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added

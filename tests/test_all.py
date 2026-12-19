@@ -5,6 +5,7 @@ from persian_rag.tokenize import raw_tokenize, RisheTokenizer
 from persian_rag.retrievers import BM25, Tfidf, rrf, score_fusion
 from persian_rag.faithfulness import evaluate_answers, score_answer
 from persian_rag import evaluate_answers as evaluate_answers_cli
+from persian_rag import evaluate_evidence as evaluate_evidence_cli
 from persian_rag import evaluate_run as evaluate_run_cli
 from persian_rag.metrics import (
     ndcg_at_k, recall_at_k, mrr, evaluate, per_query_scores, bootstrap_ci,
@@ -149,6 +150,132 @@ class TestEvaluateRunCli(unittest.TestCase):
                 module.load_qrels(qrels), {"q1": {"a": 2, "b": 1}})
             self.assertEqual(module.load_run(trec), {"q1": ["a", "b"]})
             self.assertEqual(module.load_run(json_run), {"q1": ["a", "b"]})
+
+class TestEvaluateEvidenceCli(unittest.TestCase):
+    # Synthetic fixtures only; real pilot numbers are checked by running
+    # the CLI on results/evidence-insurance-pilot-v0.3.jsonl.
+    EVIDENCE_JSONL = (
+        '{"qid": "q1", "query": "synthetic", "evidence_slots": ['
+        '{"role": "coverage", "acceptable_docids": ["a", "a_alt"],'
+        ' "primary": false},'
+        '{"role": "exclusion", "acceptable_docids": ["b"],'
+        ' "primary": true}]}\n'
+        '{"qid": "q2", "evidence_slots": ['
+        '{"role": "limit", "acceptable_docids": ["c"], "primary": true}]}\n'
+        '{"qid": "q3", "evidence_slots": []}\n'
+    )
+
+    def _write(self, tmp, name, text):
+        path = Path(tmp) / name
+        path.write_text(text, encoding="utf-8-sig")
+        return path
+
+    def test_loads_pilot_jsonl_and_json_forms(self):
+        module = evaluate_evidence_cli
+        with tempfile.TemporaryDirectory() as tmp:
+            jsonl = self._write(tmp, "evidence.jsonl", self.EVIDENCE_JSONL)
+            evidence = module.load_evidence(jsonl)
+            self.assertEqual(sorted(evidence), ["q1", "q2", "q3"])
+            self.assertEqual(evidence["q3"], [])
+            wrapped = self._write(
+                tmp, "evidence.json",
+                '{"evidence": {"q1": [{"acceptable_docids": ["a"],'
+                ' "primary": true}]}}')
+            self.assertEqual(
+                module.load_evidence(wrapped),
+                {"q1": [{"acceptable_docids": ["a"], "primary": True}]})
+            bare = self._write(tmp, "bare.json", '{"q1": [["a", "a_alt"], "b"]}')
+            self.assertEqual(module.load_evidence(bare),
+                             {"q1": [["a", "a_alt"], "b"]})
+
+    def test_malformed_evidence_errors(self):
+        module = evaluate_evidence_cli
+        bad_files = {
+            "no_qid.jsonl": '{"evidence_slots": [{"acceptable_docids": ["a"]}]}\n',
+            "no_slots.jsonl": '{"qid": "q1"}\n',
+            "empty_docids.jsonl":
+                '{"qid": "q1", "evidence_slots": [{"acceptable_docids": []}]}\n',
+            "two_primary.jsonl":
+                '{"qid": "q1", "evidence_slots": ['
+                '{"acceptable_docids": ["a"], "primary": true},'
+                '{"acceptable_docids": ["b"], "primary": true}]}\n',
+            "duplicate.jsonl":
+                '{"qid": "q1", "evidence_slots": [{"acceptable_docids": ["a"]}]}\n'
+                '{"qid": "q1", "evidence_slots": [{"acceptable_docids": ["b"]}]}\n',
+            "not_json.jsonl": "this is not json\n",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in bad_files.items():
+                with self.assertRaises(ValueError, msg=name):
+                    module.load_evidence(self._write(tmp, name, text))
+
+    def test_evaluate_files_metrics_missing_and_duplicates(self):
+        module = evaluate_evidence_cli
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = self._write(tmp, "evidence.jsonl", self.EVIDENCE_JSONL)
+            # q1 complete via alternative a_alt (duplicate b must not eat
+            # a top-k slot); q2 missing from run scores 0; q3 skipped.
+            run = self._write(tmp, "run.json",
+                              '{"q1": ["b", "b", "a_alt", "x", "y", "z"]}')
+            report = module.evaluate_files(evidence, [run], ks=(5,),
+                                           resamples=100)
+            self.assertEqual(report["queries"], 2)
+            self.assertEqual(report["skipped_empty"], 1)
+            self.assertEqual(report["ppr_queries"], 2)
+            system = report["systems"]["run.json"]
+            self.assertEqual(system["missing_queries"], 1)
+            self.assertEqual(system["metrics"]["CER@5"], 0.5)
+            self.assertEqual(system["metrics"]["EvidenceRecall@5"], 0.5)
+            self.assertEqual(system["metrics"]["PPR@5"], 0.5)
+            self.assertIn("CER@5", system["ci95"])
+
+    def test_paired_comparison_and_trec_run(self):
+        module = evaluate_evidence_cli
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = self._write(tmp, "evidence.jsonl", self.EVIDENCE_JSONL)
+            good = self._write(tmp, "good.trec",
+                               "q1 Q0 a 1 10 run\nq1 Q0 b 2 9 run\n"
+                               "q2 Q0 c 1 10 run\n")
+            bad = self._write(tmp, "bad.json", '{"q1": ["x"], "q2": ["x"]}')
+            report = module.evaluate_files(evidence, [good, bad], ks=(5, 10),
+                                           resamples=100)
+            self.assertEqual(report["systems"]["good.trec"]["metrics"]["CER@5"], 1.0)
+            self.assertEqual(report["systems"]["bad.json"]["metrics"]["CER@5"], 0.0)
+            comparison = report["comparisons"][0]
+            self.assertEqual(comparison["CER@5"]["mean_delta"], 1.0)
+            self.assertEqual(comparison["CER@5"]["queries"], 2)
+            self.assertIn("EvidenceRecall@10", comparison)
+
+    def test_baseline_container_expands_systems(self):
+        module = evaluate_evidence_cli
+        with tempfile.TemporaryDirectory() as tmp:
+            container = self._write(
+                tmp, "baselines.json",
+                '{"runs": {"sys_a": {"q1": ["a", "b"]},'
+                ' "sys_b": {"q1": ["x"]}}, "metrics": {}}')
+            systems = module.load_runs(container)
+            self.assertEqual([name for name, _ in systems],
+                             ["baselines.json:sys_a", "baselines.json:sys_b"])
+            self.assertEqual(systems[0][1], {"q1": ["a", "b"]})
+
+    def test_parse_ks(self):
+        module = evaluate_evidence_cli
+        self.assertEqual(module._parse_ks("5,10"), (5, 10))
+        self.assertEqual(module._parse_ks("10,5,10"), (10, 5))
+        for raw in ("", "0", "-5", "five"):
+            with self.assertRaises(Exception, msg=raw):
+                module._parse_ks(raw)
+
+    def test_main_json_output_and_error_exit(self):
+        module = evaluate_evidence_cli
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = self._write(tmp, "evidence.jsonl", self.EVIDENCE_JSONL)
+            run = self._write(tmp, "run.json", '{"q1": ["a", "b"], "q2": ["c"]}')
+            self.assertEqual(
+                module.main([str(evidence), str(run), "--json",
+                             "--resamples", "50"]), 0)
+            self.assertEqual(
+                module.main([str(evidence), str(Path(tmp) / "missing.json")]), 2)
 
 class TestFaithfulness(unittest.TestCase):
     docs = {"d1": "تهران پایتخت ایران است و در شمال کشور قرار دارد."}
